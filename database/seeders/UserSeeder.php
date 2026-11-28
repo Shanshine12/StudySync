@@ -15,8 +15,8 @@ class UserSeeder extends Seeder
             ['Erlangga', 'erlangga@studysync.test', 'user'],
             ['Joshua', 'joshua@studysync.test', 'user'],
             ['Owen', 'owen@studysync.test', 'user'],
-            ['Diego', 'Diego@studysync.test', 'user'],
-            ['Pandu', 'Pandu6@studysync.test', 'user'],
+            ['Diego', 'diego@studysync.test', 'user'],
+            ['Pandu', 'pandu6@studysync.test', 'user'],
         ];
 
         User::unguarded(function () use ($users) {
