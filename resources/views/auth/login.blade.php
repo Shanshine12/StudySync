@@ -1,47 +1,17 @@
 <x-guest-layout>
-    <!-- Session Status -->
+    <nav class="ss-auth-tabs" aria-label="Akses akun"><a href="{{ route('login') }}" class="is-active" aria-current="page">Masuk</a><a href="{{ route('register') }}">Daftar</a></nav>
+    <span class="ss-eyebrow">GOOD TO HAVE YOU BACK ✦</span>
+    <h2>Back in sync.</h2><p class="ss-auth-subtitle">Masuk dulu, lalu lanjutkan langkah kecilmu.</p>
     <x-auth-session-status class="mb-4" :status="session('status')" />
-
     <form method="POST" action="{{ route('login') }}">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="ss-form-stack">
+            <div><x-input-label for="email" value="Email" /><x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com" /><x-input-error :messages="$errors->get('email')" class="mt-2" /></div>
+            <div><x-input-label for="password" value="Kata sandi" /><x-text-input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandimu" /><x-input-error :messages="$errors->get('password')" class="mt-2" /></div>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <div class="ss-auth-meta"><label class="ss-row" for="remember_me" style="gap:7px"><input id="remember_me" type="checkbox" class="ss-checkbox" name="remember" @checked(old('remember'))><span>Ingat saya</span></label><a class="ss-link" href="{{ route('password.request') }}">Lupa kata sandi?</a></div>
+        <x-primary-button>Masuk ke StudySync <x-ui.icon name="arrow" /></x-primary-button>
     </form>
+    <p class="ss-auth-bottom">Baru di sini? <a class="ss-link" href="{{ route('register') }}">Yuk, buat akun.</a></p>
+    <p class="ss-auth-footnote">ONE STEP CLOSER TO YOUR NEXT LITTLE WIN.</p>
 </x-guest-layout>

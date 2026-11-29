@@ -1,130 +1,97 @@
 <x-app-layout>
-    @php
-        $card = 'rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_0_#1F1F2E]';
-        $label = 'font-mono text-xs font-bold uppercase tracking-wider text-gray-600';
-        $priorityBg = ['high' => 'bg-blush', 'medium' => 'bg-butter', 'low' => 'bg-mint'];
-        $courseBg = ['bg-mint', 'bg-butter', 'bg-peach', 'bg-sky'];
-        $focus = $upcoming->first();
-        $due = function ($task) {
-            $d = $task->deadline;
-            return match (true) {
-                $d->isPast() => 'Terlambat',
-                $d->isToday() => 'Hari ini',
-                $d->isTomorrow() => 'Besok',
-                default => $d->locale('id')->translatedFormat('j M'),
-            };
-        };
-        $maxWeekly = max(1, $weekly->max());
-    @endphp
-
-    <div class="min-h-screen bg-cream py-8">
-        <div class="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
-
-            {{-- Sapaan --}}
-            <div class="{{ $card }} flex flex-col gap-4 !bg-sky p-6 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-3xl font-bold text-ink">Hey, {{ Auth::user()->name }}!</h2>
-                    <p class="mt-1 font-medium">
-                        {{ now()->locale('id')->translatedFormat('l, j M Y') }}.
-                        {{ $week['open'] > 0 ? "Ada {$week['open']} deadline dalam 7 hari ke depan." : 'Tidak ada deadline dalam 7 hari ke depan.' }}
-                    </p>
-                </div>
-                @if ($focus)
-                    <p class="max-w-xs rounded-2xl border-2 border-ink bg-white px-4 py-3 text-sm font-medium">
-                        Kerjakan {{ $focus->title }} 30 menit dulu yuk, sisanya jadi lebih ringan!
-                    </p>
-                @endif
-            </div>
-
-            {{-- Ringkasan minggu ini --}}
-            <div class="{{ $card }} grid gap-6 p-6 md:grid-cols-3 md:divide-x-2 md:divide-dashed md:divide-ink">
-                <div>
-                    <div class="{{ $label }}">Tugas minggu ini</div>
-                    <div class="mt-2 text-6xl font-bold">{{ $week['done'] }}/{{ $week['total'] }}</div>
-                    <div class="{{ $label }} mt-1">Tugas selesai</div>
-                    <div class="mt-4 h-4 overflow-hidden rounded-full border-2 border-ink bg-white"
-                         role="img" aria-label="{{ $week['done'] }} dari {{ $week['total'] }} tugas minggu ini selesai">
-                        <div class="h-full bg-brand" style="width: {{ $week['total'] ? round($week['done'] / $week['total'] * 100) : 0 }}%"></div>
-                    </div>
-                    <div class="mt-3 flex gap-2 font-mono text-xs font-bold">
-                        <span class="rounded-full border-2 border-ink bg-mint px-2">{{ $week['allDone'] }} selesai</span>
-                        <span class="rounded-full border-2 border-ink bg-blush px-2">{{ $week['open'] }} deadline</span>
-                    </div>
-                </div>
-
-                <div class="md:pl-6">
-                    <div class="{{ $label }}">Deadline terdekat</div>
-                    <ul class="mt-2 divide-y divide-dashed divide-gray-400">
-                        @forelse ($upcoming as $task)
-                            <li class="flex items-center justify-between gap-2 py-2">
-                                <div class="min-w-0">
-                                    <div class="truncate font-semibold">{{ $task->title }}</div>
-                                    <div class="font-mono text-xs text-gray-600">
-                                        {{ $task->group ? 'Kelompok' : collect([$task->course_name, 'pribadi'])->filter()->join(', ') }}
-                                    </div>
-                                </div>
-                                <span class="shrink-0 rounded-full border-2 border-ink px-2 font-mono text-xs font-bold {{ $priorityBg[$task->priority] ?? 'bg-white' }}">{{ $due($task) }}</span>
-                            </li>
-                        @empty
-                            <li class="py-2 text-sm text-gray-600">Tidak ada deadline. Santai dulu!</li>
-                        @endforelse
-                    </ul>
-                </div>
-
-                <div class="md:pl-6">
-                    <div class="{{ $label }}">Fokus hari ini</div>
-                    @if ($focus)
-                        <div class="mt-2 text-2xl font-bold">{{ $focus->title }}</div>
-                        <p class="mt-1 text-sm text-gray-700">
-                            Deadline {{ Str::lower($due($focus)) }} pukul {{ $focus->deadline->format('H.i') }}.
-                            Status: {{ ['todo' => 'belum mulai', 'in_progress' => 'sedang dikerjakan'][$focus->status] ?? $focus->status }}.
-                        </p>
-                        <a href="{{ route('calendar') }}" class="mt-4 inline-block rounded-xl border-2 border-ink bg-brand px-4 py-2 font-mono text-xs font-bold uppercase shadow-[3px_3px_0_0_#1F1F2E] hover:translate-y-px">Lihat kalender</a>
-                    @else
-                        <p class="mt-2 text-sm text-gray-600">Semua tugas beres. Mantap!</p>
-                    @endif
-                </div>
-            </div>
-
-            {{-- Progres per mata kuliah + grafik mingguan --}}
-            <div class="{{ $card }} grid gap-6 p-6 lg:grid-cols-2 lg:divide-x-2 lg:divide-dashed lg:divide-ink">
-                <div>
-                    <div class="{{ $label }}">Progres per mata kuliah</div>
-                    <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                        @forelse ($courses as $name => $c)
-                            <div class="rounded-2xl border-2 border-ink p-4 shadow-[3px_3px_0_0_#1F1F2E] {{ $courseBg[$loop->index % 4] }}">
-                                <div class="font-bold">{{ $name }}</div>
-                                <div class="{{ $label }} mt-1 !text-ink">{{ $c['active'] }} tugas aktif</div>
-                                <div class="mt-3 h-3 overflow-hidden rounded-full border-2 border-ink bg-white"
-                                     role="img" aria-label="{{ $c['progress'] }}% selesai">
-                                    <div class="h-full bg-ink" style="width: {{ $c['progress'] }}%"></div>
-                                </div>
-                            </div>
-                        @empty
-                            <p class="text-sm text-gray-600">Belum ada tugas.</p>
-                        @endforelse
-                    </div>
-                </div>
-
-                <div class="lg:pl-6">
-                    <div class="{{ $label }}">Tugas selesai per minggu</div>
-                    <div class="mt-3 flex h-44 items-end gap-4 border-b-2 border-ink">
-                        @foreach ($weekly as $weekLabel => $count)
-                            <div class="flex flex-1 flex-col items-center justify-end gap-1 self-stretch">
-                                <span class="font-mono text-xs font-bold">{{ $count }}</span>
-                                <div class="w-full max-w-12 rounded-t-lg border-2 border-b-0 border-ink bg-brand"
-                                     style="height: {{ max(4, round($count / $maxWeekly * 100)) }}%"
-                                     title="{{ $count }} tugas selesai minggu {{ $weekLabel }}"></div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="mt-1 flex gap-4">
-                        @foreach ($weekly as $weekLabel => $count)
-                            <span class="flex-1 text-center font-mono text-xs">{{ $weekLabel }}</span>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
+    <div class="ss-greeting">
+        <div>
+            <span class="ss-micro">{{ mb_strtoupper(now()->locale('id')->translatedFormat('l, d F Y')) }}</span>
+            <h1>Hey, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }} <span aria-hidden="true">✦</span></h1>
+            <p>Selamat datang di ruang belajarmu. Let's get in sync.</p>
         </div>
+        <x-ui.button :href="route('groups.index')" variant="secondary" size="sm">Kelompok saya <x-ui.icon name="arrow-up" /></x-ui.button>
+    </div>
+
+    <div class="ss-dashboard-top">
+        <section class="ss-welcome-banner" aria-labelledby="welcome-title">
+            <div class="ss-welcome-copy">
+                <span class="ss-eyebrow">YOUR DAILY DOSE OF FOCUS</span>
+                <h2 id="welcome-title">Small steps.<br>Big <span class="ss-highlight">progress.</span></h2>
+                <p>Satu tugas, satu langkah. Rayakan setiap progres kecilmu hari ini.</p>
+            </div>
+            <x-ui.artwork />
+        </section>
+        <section class="ss-focus" x-data="focusTimer('studysync-focus-{{ auth()->id() }}')" aria-labelledby="focus-title" :class="{ 'is-running': running, 'is-finished': finished }">
+            <div class="ss-focus-top"><h2 id="focus-title" class="ss-eyebrow">LET'S FOCUS</h2><x-ui.icon name="bolt" /></div>
+            <div class="ss-timer" role="timer" aria-label="Sisa waktu fokus" x-text="display">25:00</div>
+            <p class="ss-focus-desc" role="status" x-text="finished ? 'Sesi selesai. Saatnya istirahat!' : '25 menit untuk satu langkah kecil.'">25 menit untuk satu langkah kecil.</p>
+            <div class="ss-timer-controls">
+                <x-ui.button @click="toggle()" ::aria-pressed="running"><span x-show="!running"><x-ui.icon name="play" /></span><span x-cloak x-show="running"><x-ui.icon name="pause" /></span><span x-text="running ? 'Jeda fokus' : (finished ? 'Mulai lagi' : 'Mulai fokus')">Mulai fokus</span></x-ui.button>
+                <button type="button" class="ss-timer-reset" @click="reset()" aria-label="Reset timer ke 25 menit"><x-ui.icon name="reset" /></button>
+            </div>
+        </section>
+    </div>
+
+    <div class="ss-stat-grid">
+        <x-ui.card tone="butter" class="ss-stat"><div class="ss-stat-top"><span class="ss-micro">TUGAS AKTIF</span><x-ui.icon name="list" /></div><div class="ss-stat-value"><x-ui.animated-number :value="$active->count()" /><small>tugas</small></div><span class="ss-stat-note">Satu per satu, kamu bisa.</span></x-ui.card>
+        <x-ui.card tone="mint" class="ss-stat"><div class="ss-stat-top"><span class="ss-micro">SUDAH SELESAI</span><x-ui.icon name="check" /></div><div class="ss-stat-value"><x-ui.animated-number :value="$completed" /><small>/ {{ $tasks->count() }}</small></div><span class="ss-stat-note">Small wins, big energy.</span></x-ui.card>
+        <x-ui.card tone="peach" class="ss-stat"><div class="ss-stat-top"><span class="ss-micro">DEADLINE DEKAT</span><x-ui.icon name="clock" /></div><div class="ss-stat-value"><x-ui.animated-number :value="$dueSoon" /><small>tugas</small></div><span class="ss-stat-note">7 hari ke depan{{ $overdue ? ' · '.$overdue.' terlewat' : '' }}</span></x-ui.card>
+        <x-ui.card tone="sky" class="ss-stat"><div class="ss-stat-top"><span class="ss-micro">STUDY CIRCLE</span><x-ui.icon name="users" /></div><div class="ss-stat-value"><x-ui.animated-number :value="$groups->count()" /><small>kelompok</small></div><span class="ss-stat-note">Better when we're together.</span></x-ui.card>
+    </div>
+
+    <div class="ss-dashboard-body">
+        <div>
+            <section id="tugas" class="ss-task-panel" x-data="taskFilter()" aria-labelledby="tasks-title">
+                <div class="ss-section-heading"><h2 id="tasks-title">On your list.</h2><span class="ss-micro">{{ $tasks->count() }} TUGAS</span></div>
+                <div class="ss-task-toolbar">
+                    <div class="ss-task-filters" aria-label="Filter status tugas">
+                        <x-ui.chip :active="true" @click="status = 'all'" ::class="{ 'is-active': status === 'all' }" ::aria-pressed="status === 'all'">Semua</x-ui.chip>
+                        <x-ui.chip @click="status = 'active'" ::class="{ 'is-active': status === 'active' }" ::aria-pressed="status === 'active'">Aktif</x-ui.chip>
+                        <x-ui.chip @click="status = 'done'" ::class="{ 'is-active': status === 'done' }" ::aria-pressed="status === 'done'">Selesai</x-ui.chip>
+                    </div>
+                    <label class="ss-search"><span class="sr-only">Cari tugas atau mata kuliah</span><x-ui.icon name="search" /><input type="search" x-model="query" placeholder="Cari tugas..." autocomplete="off"></label>
+                </div>
+                <div class="ss-task-list" x-ref="items">
+                    @foreach($tasks as $task)
+                        <article class="ss-task-item" data-task data-title="{{ $task->title.' '.$task->course_name }}" data-status="{{ $task->status }}" x-show="matches($el.dataset.title, $el.dataset.status)" x-transition:enter="ss-task-enter" x-transition:enter-start="ss-task-enter-start" x-transition:enter-end="ss-task-enter-end">
+                            <span @class(['ss-task-state', 'is-done' => $task->status === 'done', 'is-progress' => $task->status === 'in_progress'])><x-ui.icon :name="$task->status === 'done' ? 'check' : ($task->status === 'in_progress' ? 'bolt' : 'book')" /></span>
+                            <div class="ss-task-info"><h3>{{ $task->title }}</h3><p>{{ $task->course_name ?: 'Tanpa mata kuliah' }} · {{ $task->group ? 'Kelompok' : 'Pribadi' }}</p><span class="ss-task-status">{{ ['todo' => 'Belum mulai', 'in_progress' => 'Dikerjakan', 'done' => 'Selesai'][$task->status] ?? $task->status }}</span></div>
+                            <div class="ss-task-tags">
+                                <x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Prioritas tinggi', 'medium' => 'Prioritas sedang', 'low' => 'Prioritas rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>
+                                @if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale('id')->translatedFormat('d M, H:i') }}{{ $task->status !== 'done' && $task->deadline->isPast() ? ' · Terlewat' : '' }}</time>@else<span class="ss-micro">Tanpa deadline</span>@endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                @if($tasks->isEmpty())
+                    <x-ui.card><x-ui.empty-state title="A fresh start." icon="book">Belum ada tugas untukmu. Kelompok dan tugas yang ditugaskan kepadamu akan muncul di sini.</x-ui.empty-state></x-ui.card>
+                @else
+                    <div x-cloak x-show="!hasMatches()"><x-ui.empty-state title="Tugasnya belum ketemu." icon="search">Coba kata kunci lain atau pilih filter Semua.</x-ui.empty-state></div>
+                @endif
+            </section>
+            <section class="ss-section-gap" aria-labelledby="circle-title">
+                <div class="ss-section-heading"><h2 id="circle-title">Your study circle.</h2><a class="ss-link" href="{{ route('groups.index') }}">Lihat semua <x-ui.icon name="arrow-up" /></a></div>
+                @forelse($groups->take(3) as $group)
+                    <a href="{{ route('groups.show', $group) }}" class="ss-mini-group"><div><h3>{{ $group->name }}</h3><p>{{ $group->members_count }} anggota · {{ $group->completed_tasks_count }} dari {{ $group->tasks_count }} tugas selesai</p></div><div class="ss-row"><div class="ss-avatar-stack">@foreach($group->members->take(3) as $member)<x-ui.avatar :name="$member->name" :tone="['lilac','peach','mint'][$loop->index]" />@endforeach</div><x-ui.icon name="arrow-up" /></div></a>
+                @empty
+                    <x-ui.card tone="lilac"><h3>Find your people.</h3><p class="ss-form-help mt-3 mb-5">Mulai kelompok belajarmu atau gabung menggunakan kode undangan.</p><x-ui.button :href="route('groups.index')" variant="dark">Temukan kelompokmu <x-ui.icon name="arrow" /></x-ui.button></x-ui.card>
+                @endforelse
+            </section>
+        </div>
+        <aside class="ss-stack ss-dashboard-sidebar">
+            <x-ui.card>
+                <div class="ss-section-heading"><h2 style="font-size:21px">A little better.</h2><x-ui.icon name="sparkle" /></div>
+                <p class="ss-form-help mb-6">Progres per mata kuliah</p>
+                <div class="ss-course-list">
+                    @forelse($courseProgress as $course)
+                        <div class="ss-course"><h3>{{ $course['name'] }}</h3><div class="ss-course-meta"><span>{{ $course['active'] }} tugas aktif</span><span>{{ $course['completed'] }}/{{ $course['total'] }} selesai</span></div><x-ui.progress :value="$course['completed']" :max="$course['total']" :label="'Progres '.$course['name']" :show-value="false" :tone="['lilac','mint','peach','sky'][$loop->index % 4]" size="sm" /></div>
+                    @empty<p class="ss-form-help">Progres mata kuliah akan muncul setelah kamu punya tugas.</p>@endforelse
+                </div>
+            </x-ui.card>
+            <x-ui.card tone="mint">
+                <div class="ss-between"><h3 style="font-size:20px">Keep it going.</h3><x-ui.icon name="bolt" /></div>
+                <p class="ss-form-help mt-2">Tugas selesai · 4 minggu terakhir</p>
+                <div class="ss-week-bars" role="img" aria-label="{{ $weeks->map(fn ($week) => 'Minggu '.$week['label'].': '.$week['count'].' tugas selesai')->join('; ') }}">
+                    @foreach($weeks as $week)<div class="ss-week-bar" title="Minggu {{ $week['label'] }}: {{ $week['count'] }} tugas selesai"><span class="ss-week-bar__value">{{ $week['count'] }}</span><span class="ss-week-bar__fill" data-grow="y" style="height: {{ max(2, $week['count'] / max(1, $weeks->max('count')) * 78) }}px"></span><time>{{ $week['label'] }}</time></div>@endforeach
+                </div>
+            </x-ui.card>
+            <div class="ss-note-card"><x-ui.icon name="heart" /><h3>Progress, not<br>perfection.</h3><p>Istirahat juga bagian dari proses. <span aria-hidden="true">✦</span></p></div>
+        </aside>
     </div>
 </x-app-layout>
