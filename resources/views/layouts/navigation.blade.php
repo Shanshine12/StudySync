@@ -19,6 +19,10 @@
                     <x-nav-link :href="route('groups.index')" :active="request()->routeIs('groups.*')">
                         Kelompok
                     </x-nav-link>
+
+                    <x-nav-link :href="route('calendar')" :active="request()->routeIs('calendar')">
+                        Kalender
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -78,6 +82,9 @@
 
             <x-responsive-nav-link :href="route('groups.index')" :active="request()->routeIs('groups.*')">
                 Kelompok
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('calendar')" :active="request()->routeIs('calendar')">
+                Kalender
             </x-responsive-nav-link>
         </div>
 
