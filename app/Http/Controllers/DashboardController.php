@@ -48,7 +48,37 @@ class DashboardController extends Controller
             return [$from->locale('id')->translatedFormat('j M') => $count];
         });
 
-        return view('dashboard', compact('week', 'upcoming', 'courses', 'weekly'));
+                // Data tambahan untuk tampilan baru
+        $groups = $user->groups()->with('members:id,name')
+            ->withCount(['members', 'tasks', 'tasks as completed_tasks_count' => fn ($q) => $q->where('status', 'done')])
+            ->latest('groups.created_at')->get();
+
+        $courseProgress = $tasks->groupBy(fn (Task $t) => $t->course_name ?: 'Tanpa mata kuliah')
+            ->map(fn (Collection $items, $name) => [
+                'name' => $name,
+                'total' => $items->count(),
+                'completed' => $items->where('status', 'done')->count(),
+                'active' => $items->where('status', '!=', 'done')->count(),
+            ])->values();
+
+        $weeks = $weekly
+            ->map(fn ($count, $label) => ['label' => $label, 'count' => $count])
+            ->values()->take(-4)->values();
+
+        return view('dashboard', [
+            'week' => $week,
+            'upcoming' => $upcoming,
+            'courses' => $courses,
+            'weekly' => $weekly,
+            'tasks' => $tasks->sortBy(fn (Task $t) => $t->status === 'done' ? 1 : 0)->values(),
+            'active' => $open,
+            'completed' => $week['allDone'],
+            'dueSoon' => $open->filter(fn (Task $t) => $t->deadline?->between(now(), now()->addDays(7)))->count(),
+            'overdue' => $open->filter(fn (Task $t) => $t->deadline?->isPast())->count(),
+            'groups' => $groups,
+            'courseProgress' => $courseProgress,
+            'weeks' => $weeks,
+        ]);
     }
 
     /** Kalender bulanan (mulai Senin) berisi deadline + kegiatan di luar tugas. ?month=YYYY-MM */

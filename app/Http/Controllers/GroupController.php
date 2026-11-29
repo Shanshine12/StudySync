@@ -16,7 +16,8 @@ class GroupController extends Controller
     {
         $groups = $request->user()
             ->groups()
-            ->withCount('members')
+            ->with('members:id,name')
+            ->withCount(['members', 'tasks', 'tasks as completed_tasks_count' => fn ($query) => $query->where('status', 'done')])
             ->latest('groups.created_at')
             ->get();
 
