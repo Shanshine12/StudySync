@@ -1,0 +1,82 @@
+<x-app-layout>
+    @php
+        $card = 'rounded-2xl border-2 border-ink shadow-[4px_4px_0_0_#1F1F2E]';
+        $caption = 'font-mono text-xs font-bold uppercase tracking-wider';
+        $pill = 'block truncate rounded-full border-2 border-ink px-2 font-mono text-[11px] font-bold';
+        $priorityBg = ['high' => 'bg-blush text-red-800', 'medium' => 'bg-butter', 'low' => 'bg-mint'];
+        $btn = 'rounded-xl border-2 border-ink bg-white px-3 py-1 font-bold shadow-[3px_3px_0_0_#1F1F2E] hover:bg-butter';
+    @endphp
+
+    <div class="min-h-screen bg-cream py-8">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="flex items-end justify-between gap-4">
+                <div>
+                    <div class="{{ $caption }} text-gray-600">Deadline dan kegiatan di luar tugas</div>
+                    <h2 class="text-3xl font-bold text-ink">{{ $label }}</h2>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{{ route('calendar', ['month' => $prev]) }}" class="{{ $btn }}" aria-label="Bulan sebelumnya">&lsaquo;</a>
+                    <a href="{{ route('calendar') }}" class="{{ $btn }} font-mono text-xs leading-6">Hari ini</a>
+                    <a href="{{ route('calendar', ['month' => $next]) }}" class="{{ $btn }}" aria-label="Bulan berikutnya">&rsaquo;</a>
+                </div>
+            </div>
+
+            <div class="mt-6 grid gap-6 lg:grid-cols-4">
+                {{-- Kalender --}}
+                <div class="{{ $card }} overflow-x-auto bg-white p-4 lg:col-span-3">
+                    <div class="grid min-w-[560px] grid-cols-7">
+                        @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $d)
+                            <div class="px-2 pb-2 font-mono text-xs font-bold text-gray-600">{{ $d }}</div>
+                        @endforeach
+                        @foreach ($weeks as $week)
+                            @foreach ($week as $day)
+                                <div class="min-h-24 space-y-1 border border-dashed border-gray-300 p-1.5
+                                    {{ $day['clash'] ? '!border-2 !border-solid !border-red-500 bg-blush/40' : '' }}
+                                    {{ $day['isToday'] ? 'bg-butter' : '' }}">
+                                    <div class="text-sm font-bold {{ $day['inMonth'] ? '' : 'text-gray-400' }}">{{ $day['date']->day }}</div>
+                                    @foreach ($day['tasks'] as $task)
+                                        <span class="{{ $pill }} {{ $task->status === 'done' ? 'bg-gray-100 text-gray-500 line-through' : ($priorityBg[$task->priority] ?? 'bg-white') }}"
+                                              title="{{ $task->title }} &middot; {{ $task->deadline->format('H:i') }}">{{ $task->title }}</span>
+                                    @endforeach
+                                    @foreach ($day['activities'] as $activity)
+                                        <span class="{{ $pill }} bg-sky text-sky-900" title="{{ $activity->title }} &middot; {{ (float) $activity->hours_per_day }} jam">{{ $activity->title }}</span>
+                                    @endforeach
+                                    @if ($day['clash'])
+                                        <span class="{{ $pill }} bg-blush text-red-800">Bentrok</span>
+                                    @endif
+                                </div>
+                            @endforeach
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    @if ($clash)
+                        <div class="{{ $card }} bg-blush p-5">
+                            <div class="{{ $caption }} text-red-800">Bentrok terdeteksi</div>
+                            <h3 class="mt-2 text-lg font-bold">
+                                {{ $clash['date']->locale('id')->translatedFormat('j M') }}:
+                                {{ $clash['tasks']->pluck('title')->join(', ') }} dan {{ $clash['activities']->pluck('title')->join(', ') }}
+                            </h3>
+                            <p class="mt-2 text-sm">
+                                Kamu punya {{ $clash['taskHours'] }} jam tugas dan kegiatan lain {{ $clash['activityHours'] }} jam di hari yang sama.
+                                Saran: mulai cicil tugasnya lebih awal.
+                            </p>
+                        </div>
+                    @endif
+
+                    <div class="{{ $card }} bg-white p-5">
+                        <div class="{{ $caption }} text-gray-600">Keterangan</div>
+                        <div class="mt-3 space-y-2">
+                            <span class="{{ $pill }} bg-blush text-red-800">Prioritas tinggi</span>
+                            <span class="{{ $pill }} bg-butter">Prioritas sedang</span>
+                            <span class="{{ $pill }} bg-mint">Prioritas rendah</span>
+                            <span class="{{ $pill }} bg-sky text-sky-900">Kegiatan lain</span>
+                            <span class="{{ $pill }} bg-gray-100 text-gray-500 line-through">Selesai</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
