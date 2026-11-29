@@ -47,6 +47,11 @@ class GroupController extends Controller
         $group->load([
             'owner',
             'members' => fn ($query) => $query->orderBy('name'),
+            'tasks' => fn ($query) => $query->latest(),
+            'tasks.assignee',
+            'tasks.comments.user',
+            'activityLogs' => fn ($query) => $query->latest(),
+            'activityLogs.user',
         ]);
 
         return view('groups.show', compact('group'));

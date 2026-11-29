@@ -1,5 +1,6 @@
 <?php
-
+use App\Http\Controllers\GroupTaskController;
+use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,17 @@ Route::middleware('auth')->group(function () {
     Route::post('groups/join', [GroupController::class, 'join'])
     ->middleware('throttle:10,1') // batasi percobaan tebak kode undangan
     ->name('groups.join');
+
+    Route::post('groups/{group}/tasks', [GroupTaskController::class, 'store'])
+        ->name('groups.tasks.store');
+    Route::patch('groups/{group}/tasks/{task}/assign', [GroupTaskController::class, 'assign'])
+        ->name('groups.tasks.assign');
+    Route::patch('groups/{group}/tasks/{task}/status', [GroupTaskController::class, 'updateStatus'])
+        ->name('groups.tasks.status');
+    Route::delete('groups/{group}/tasks/{task}', [GroupTaskController::class, 'destroy'])
+        ->name('groups.tasks.destroy');
+    Route::post('groups/{group}/tasks/{task}/comments', [TaskCommentController::class, 'store'])
+        ->name('groups.tasks.comments.store');
 
 });
 
