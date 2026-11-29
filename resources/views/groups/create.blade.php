@@ -1,30 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-bold text-[#1F1F2E]">Buat kelompok</h2>
-    </x-slot>
-
-    <div class="py-8">
-        <div class="mx-auto max-w-xl px-4 sm:px-6 lg:px-8">
-            <form method="POST" action="{{ route('groups.store') }}" class="rounded-2xl border-2 border-[#1F1F2E] bg-white p-5 shadow-[4px_4px_0_0_#1F1F2E] space-y-5">
-                @csrf
-
-                <div>
-                    <x-input-label for="name" value="Nama kelompok" />
-                    <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name')" required autofocus />
-                    <x-input-error class="mt-2" :messages="$errors->get('name')" />
-                </div>
-
-                <div>
-                    <x-input-label for="course_name" value="Mata kuliah (opsional)" />
-                    <x-text-input id="course_name" name="course_name" class="mt-1 block w-full" :value="old('course_name')" />
-                    <x-input-error class="mt-2" :messages="$errors->get('course_name')" />
-                </div>
-
-                <div class="flex justify-end gap-3">
-                    <a href="{{ route('groups.index') }}" class="rounded-xl border-2 border-[#1F1F2E] bg-white px-4 py-2 text-sm font-bold">Batal</a>
-                    <button type="submit" class="inline-flex items-center rounded-xl border-2 border-[#1F1F2E] bg-[#FFE93A] px-4 py-2 text-sm font-bold text-[#1F1F2E] shadow-[3px_3px_0_0_#1F1F2E] hover:brightness-95">Buat kelompok</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <x-slot name="header"><a class="ss-link text-xs mb-6" href="{{ route('groups.index') }}">← Kembali ke kelompok</a><span class="ss-eyebrow">MAKE ROOM FOR YOUR PEOPLE</span><h1>Start a little circle.</h1><p>Project besar dimulai dari kelompok kecil yang kompak.</p></x-slot>
+    <div class="ss-form-page"><x-ui.card :shadow="true"><h2 class="mb-2">Buat kelompok</h2><p class="ss-form-help mb-7">Kamu akan menjadi ketua. Kode undangan dibuat otomatis.</p><form method="POST" action="{{ route('groups.store') }}" class="ss-form-stack">@csrf<div><x-input-label for="name" value="Nama kelompok" /><x-text-input id="name" name="name" :value="old('name')" required autofocus maxlength="100" placeholder="Contoh: Final Project Web Programming" /><x-input-error class="mt-2" :messages="$errors->get('name')" /></div><div><x-input-label for="course_name" value="Mata kuliah (opsional)" /><x-text-input id="course_name" name="course_name" :value="old('course_name')" maxlength="100" placeholder="Contoh: Web Programming" /><x-input-error class="mt-2" :messages="$errors->get('course_name')" /></div><div class="ss-form-actions"><x-ui.button :href="route('groups.index')" variant="secondary">Batal</x-ui.button><x-ui.button type="submit">Buat kelompok <x-ui.icon name="arrow" /></x-ui.button></div></form></x-ui.card><aside class="ss-form-aside"><span class="ss-eyebrow">A NOTE FOR YOUR CIRCLE ✦</span><h2>Great things<br>start with<br><span class="ss-highlight">good people.</span></h2><p>Setelah kelompok dibuat, bagikan kode undangannya. Temanmu bisa bergabung dari halaman Kelompok.</p><x-ui.artwork /></aside></div>
 </x-app-layout>

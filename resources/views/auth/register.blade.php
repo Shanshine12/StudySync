@@ -1,52 +1,15 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+    <nav class="ss-auth-tabs" aria-label="Akses akun"><a href="{{ route('login') }}">Masuk</a><a href="{{ route('register') }}" class="is-active" aria-current="page">Daftar</a></nav>
+    <span class="ss-eyebrow">YOUR NEXT CHAPTER STARTS HERE ✦</span>
+    <h2>Hello, new era.</h2><p class="ss-auth-subtitle">Buat akun dan temukan ritme belajarmu.</p>
+    <form method="POST" action="{{ route('register') }}" class="ss-form-stack">
         @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <div><x-input-label for="name" value="Nama lengkap" /><x-text-input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" maxlength="255" placeholder="Mau dipanggil siapa?" /><x-input-error :messages="$errors->get('name')" class="mt-2" /></div>
+        <div><x-input-label for="email" value="Email" /><x-text-input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="nama@email.com" /><x-input-error :messages="$errors->get('email')" class="mt-2" /></div>
+        <div><x-input-label for="password" value="Kata sandi" /><x-text-input id="password" type="password" name="password" required autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" /><x-input-error :messages="$errors->get('password')" class="mt-2" /></div>
+        <div><x-input-label for="password_confirmation" value="Konfirmasi kata sandi" /><x-text-input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" minlength="8" placeholder="Ulangi kata sandimu" /><x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" /></div>
+        <x-primary-button>Buat akun StudySync <x-ui.icon name="arrow" /></x-primary-button>
     </form>
+    <p class="ss-auth-bottom">Sudah punya akun? <a class="ss-link" href="{{ route('login') }}">Masuk di sini.</a></p>
+    <p class="ss-auth-footnote">LITTLE STEPS. BIG PROGRESS. TOGETHER.</p>
 </x-guest-layout>

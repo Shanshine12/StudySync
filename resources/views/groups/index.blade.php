@@ -1,52 +1,15 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xl font-bold text-[#1F1F2E]">Kelompok</h2>
-            <a href="{{ route('groups.create') }}" class="inline-flex items-center rounded-xl border-2 border-[#1F1F2E] bg-[#FFE93A] px-4 py-2 text-sm font-bold text-[#1F1F2E] shadow-[3px_3px_0_0_#1F1F2E] hover:brightness-95">+ Buat kelompok</a>
-        </div>
-    </x-slot>
-
-    <div class="py-8">
-        <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="rounded-xl border-2 border-[#1F1F2E] bg-[#CBEBD6] px-4 py-3 text-sm font-semibold">
-                    {{ session('status') }}
+    <x-slot name="header"><div class="ss-between"><div><span class="ss-eyebrow">BETTER WHEN WE'RE TOGETHER</span><h1>Your study circle.</h1><p>Tempat ide bertemu dan tugas diselesaikan bersama.</p></div><x-ui.button :href="route('groups.create')"><x-ui.icon name="plus" />Buat kelompok</x-ui.button></div></x-slot>
+    <div class="ss-groups-grid">
+        @foreach($groups as $group)
+            <a href="{{ route('groups.show', $group) }}" class="ss-group-card ss-card ss-tone-{{ ['lilac','mint','peach','sky'][$loop->index % 4] }}">
+                <div class="ss-card__body"><div class="ss-between"><span class="ss-micro">STUDY CIRCLE / {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><x-ui.badge tone="cream">{{ $group->pivot->role === 'owner' ? 'Ketua' : 'Anggota' }}</x-ui.badge></div><h2>{{ $group->name }}</h2><p>{{ $group->course_name ?: 'Belajar bareng, tumbuh bareng.' }}</p>
+                    <x-ui.progress :value="$group->completed_tasks_count" :max="max(1, $group->tasks_count)" :label="$group->completed_tasks_count.' dari '.$group->tasks_count.' tugas selesai'" tone="ink" />
+                    <div class="ss-group-card-bottom"><div class="ss-row"><div class="ss-avatar-stack">@foreach($group->members->take(3) as $member)<x-ui.avatar :name="$member->name" :tone="['butter','sky','blush'][$loop->index]" />@endforeach</div><span>{{ $group->members_count }} anggota</span></div><x-ui.icon name="arrow-up" /></div>
                 </div>
-            @endif
-
-            <div class="grid gap-5 sm:grid-cols-2">
-                @forelse ($groups as $group)
-                    <a href="{{ route('groups.show', $group) }}" class="rounded-2xl border-2 border-[#1F1F2E] bg-white p-5 shadow-[4px_4px_0_0_#1F1F2E] block transition hover:-translate-y-0.5">
-                        <div class="text-lg font-bold">{{ $group->name }}</div>
-                        <div class="mt-1 text-sm text-gray-600">{{ $group->course_name ?? 'Tanpa mata kuliah' }}</div>
-                        <div class="mt-4 flex items-center justify-between text-sm">
-                            <span class="font-semibold">{{ $group->members_count }} anggota</span>
-                            <span class="rounded-full border-2 border-[#1F1F2E] bg-[#FFF0A6] px-3 py-0.5 text-xs font-bold">
-                                {{ $group->pivot->role === 'owner' ? 'Ketua' : 'Anggota' }}
-                            </span>
-                        </div>
-                    </a>
-                @empty
-                    <div class="rounded-2xl border-2 border-[#1F1F2E] bg-white p-5 shadow-[4px_4px_0_0_#1F1F2E] sm:col-span-2 text-sm text-gray-600">
-                        Kamu belum bergabung ke kelompok mana pun. Buat kelompok baru atau gabung dengan kode undangan di bawah.
-                    </div>
-                @endforelse
-            </div>
-
-            <div class="rounded-2xl border-2 border-[#1F1F2E] bg-white p-5 shadow-[4px_4px_0_0_#1F1F2E]">
-                <h3 class="text-lg font-bold">Gabung dengan kode undangan</h3>
-                <p class="mt-1 text-sm text-gray-600">Minta kode dari ketua kelompok, lalu masukkan di sini.</p>
-
-                <form method="POST" action="{{ route('groups.join') }}" class="mt-4 flex max-w-lg gap-3">
-                    @csrf
-                    <div class="flex-1">
-                        <x-text-input name="invite_code" class="block w-full uppercase" placeholder="Contoh: SYNC-4K7P"
-                            :value="old('invite_code')" aria-label="Kode undangan" required />
-                        <x-input-error class="mt-2" :messages="$errors->get('invite_code')" />
-                    </div>
-                    <button type="submit" class="inline-flex items-center rounded-xl border-2 border-[#1F1F2E] bg-[#FFE93A] px-4 py-2 text-sm font-bold text-[#1F1F2E] shadow-[3px_3px_0_0_#1F1F2E] hover:brightness-95 h-fit">Gabung</button>
-                </form>
-            </div>
-        </div>
+            </a>
+        @endforeach
     </div>
+    @if($groups->isEmpty())<x-ui.card><x-ui.empty-state title="Your people are out there." icon="users">Kamu belum punya kelompok. Buat kelompok pertama atau gabung dengan kode undangan dari temanmu.</x-ui.empty-state></x-ui.card>@endif
+    <section class="ss-join-panel" id="gabung"><div><span class="ss-eyebrow">GOT AN INVITE?</span><h2>You're invited.</h2><p>Punya kode dari teman? Masukkan di sini dan langsung gabung ke study circle-mu.</p></div><form method="POST" action="{{ route('groups.join') }}" class="ss-join-form">@csrf<div><x-input-label for="invite_code" value="Kode undangan" class="sr-only" /><x-text-input id="invite_code" name="invite_code" class="uppercase font-mono" placeholder="SYNC-XXXX" :value="old('invite_code')" required maxlength="9" autocomplete="off" /><x-input-error class="mt-2" :messages="$errors->get('invite_code')" /></div><x-ui.button type="submit" variant="dark">Gabung <x-ui.icon name="arrow" /></x-ui.button></form></section>
 </x-app-layout>

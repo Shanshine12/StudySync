@@ -1,53 +1,10 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-gray-500">{{ $group->course_name ?? 'Kelompok' }}</div>
-            <h2 class="text-xl font-bold text-[#1F1F2E]">{{ $group->name }}</h2>
-        </div>
-    </x-slot>
-
-    <div class="py-8">
-        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="rounded-xl border-2 border-[#1F1F2E] bg-[#CBEBD6] px-4 py-3 text-sm font-semibold">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            <div class="rounded-2xl border-2 border-[#1F1F2E] bg-[#FFF0A6] p-5 shadow-[4px_4px_0_0_#1F1F2E]" x-data="{ copied: false }">
-                <div class="text-xs font-bold uppercase tracking-wider">Kode undangan</div>
-                <div class="mt-2 flex flex-wrap items-center gap-4">
-                    <span class="font-mono text-3xl font-bold tracking-widest">{{ $group->invite_code }}</span>
-                    <button type="button" class="inline-flex items-center rounded-xl border-2 border-[#1F1F2E] bg-[#FFE93A] px-4 py-2 text-sm font-bold text-[#1F1F2E] shadow-[3px_3px_0_0_#1F1F2E] hover:brightness-95"
-                        @click="navigator.clipboard.writeText('{{ $group->invite_code }}'); copied = true; setTimeout(() => copied = false, 1500)">
-                        <span x-text="copied ? 'Tersalin' : 'Salin kode'"></span>
-                    </button>
-                </div>
-                <p class="mt-3 text-sm">Bagikan kode ini ke teman satu kelompok. Mereka memasukkannya di halaman Kelompok.</p>
-            </div>
-
-            <div class="rounded-2xl border-2 border-[#1F1F2E] bg-white p-5 shadow-[4px_4px_0_0_#1F1F2E]">
-                <h3 class="text-lg font-bold">Anggota ({{ $group->members->count() }})</h3>
-                <ul class="mt-3 divide-y divide-gray-200">
-                    @foreach ($group->members as $member)
-                        <li class="flex items-center justify-between py-3">
-                            <div>
-                                <div class="font-semibold">{{ $member->name }}</div>
-                                <div class="text-xs text-gray-500">
-                                    @if ($member->pivot->joined_at)
-                                        Bergabung {{ \Illuminate\Support\Carbon::parse($member->pivot->joined_at)->format('d M Y') }}
-                                    @endif
-                                </div>
-                            </div>
-                            <span class="rounded-full border-2 border-[#1F1F2E] px-3 py-0.5 text-xs font-bold {{ $member->pivot->role === 'owner' ? 'bg-[#FFE93A]' : 'bg-white' }}">
-                                {{ $member->pivot->role === 'owner' ? 'Ketua' : 'Anggota' }}
-                            </span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <a href="{{ route('groups.index') }}" class="inline-block text-sm font-semibold underline">Kembali ke daftar kelompok</a>
-        </div>
-    </div>
+    <x-slot name="header"><a class="ss-link text-xs mb-6" href="{{ route('groups.index') }}">← Semua kelompok</a><span class="ss-eyebrow">{{ $group->course_name ?: 'YOUR STUDY CIRCLE' }}</span><h1>{{ $group->name }}</h1><p>{{ $group->members->count() }} orang, satu tujuan. Let's make it happen.</p></x-slot>
+    <div class="ss-group-summary"><x-ui.card tone="lilac"><span class="ss-eyebrow">LITTLE WINS, TOGETHER</span><h2>Every step counts. <span aria-hidden="true">✦</span></h2><x-ui.progress :value="$group->tasks->where('status', 'done')->count()" :max="max(1, $group->tasks->count())" label="Progres kelompok" /><p class="ss-form-help mt-4">{{ $group->tasks->where('status', 'done')->count() }} dari {{ $group->tasks->count() }} tugas selesai. {{ $group->tasks->isEmpty() ? 'Awal yang baik dimulai di sini.' : 'Sedikit demi sedikit, sampai tujuan.' }}</p></x-ui.card><x-ui.card tone="butter" x-data="copyCode()"><span class="ss-eyebrow">INVITE YOUR PEOPLE</span><div class="ss-invite" x-ref="code">{{ $group->invite_code }}</div><x-ui.button variant="secondary" size="sm" @click="copy()"><x-ui.icon name="copy" /><span x-text="copied ? 'Tersalin!' : 'Salin kode'">Salin kode</span></x-ui.button><p class="ss-form-help mt-3" role="status" x-text="message">Bagikan kode ini ke teman kelompokmu.</p></x-ui.card></div>
+    <div class="ss-section-heading"><h2>The group game plan.</h2><x-ui.badge tone="cream">{{ $group->tasks->count() }} tugas</x-ui.badge></div>
+    <div class="ss-board-layout"><section class="ss-board" aria-label="Papan tugas kelompok">
+        @foreach(['todo' => ['TO DO', 'butter'], 'in_progress' => ['IN PROGRESS', 'lilac'], 'done' => ['SELESAI', 'mint']] as $status => [$label, $tone])
+            <div class="ss-board-column"><h3 class="ss-tone-{{ $tone }}">{{ $label }}<span>{{ $group->tasks->where('status', $status)->count() }}</span></h3><div class="ss-board-column-body">@forelse($group->tasks->where('status', $status) as $task)<article class="ss-board-task"><h4>{{ $task->title }}</h4><div class="ss-row"><x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>@if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale('id')->translatedFormat('d M') }}</time>@endif</div><div class="ss-board-assignee">@if($task->assignee)<x-ui.avatar :name="$task->assignee->name" tone="sky" /><span>{{ $task->assignee->name }}</span>@else<span>Belum ditugaskan</span>@endif</div></article>@empty<p class="ss-form-help py-5 text-center">{{ $status === 'done' ? 'Little wins akan muncul di sini.' : 'Belum ada tugas.' }}</p>@endforelse</div></div>
+        @endforeach
+    </section><aside><x-ui.card><h3 class="mb-6">Meet your circle.</h3><ul class="ss-member-list">@foreach($group->members as $member)<li><x-ui.avatar :name="$member->name" :tone="['lilac','peach','mint','sky'][$loop->index % 4]" /><div class="ss-member-info"><strong>{{ $member->name }}</strong><small>{{ $group->tasks->where('assigned_to', $member->id)->where('status', 'done')->count() }} tugas selesai</small></div><x-ui.badge :tone="$member->pivot->role === 'owner' ? 'yellow' : 'cream'">{{ $member->pivot->role === 'owner' ? 'Ketua' : 'Anggota' }}</x-ui.badge></li>@endforeach</ul></x-ui.card></aside></div>
 </x-app-layout>
