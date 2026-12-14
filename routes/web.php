@@ -6,6 +6,7 @@ use App\Http\Controllers\GroupTaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskCommentController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TaskController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -36,6 +37,8 @@ Route::middleware('auth')->group(function () {
         ->name('groups.tasks.destroy');
     Route::post('groups/{group}/tasks/{task}/comments', [TaskCommentController::class, 'store'])
         ->name('groups.tasks.comments.store');
+    Route::resource('tasks', TaskController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::patch('tasks/{task}/status', [TaskController::class, 'status'])->name('tasks.status');
 });
 
 require __DIR__.'/auth.php';
