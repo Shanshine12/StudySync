@@ -5,7 +5,7 @@
             <h1>Hey, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }} <span aria-hidden="true">✦</span></h1>
             <p>Selamat datang di ruang belajarmu. Let's get in sync.</p>
         </div>
-        <x-ui.button :href="route('groups.index')" variant="secondary" size="sm">Kelompok saya <x-ui.icon name="arrow-up" /></x-ui.button>
+        <div class="ss-row"><x-ui.button :href="route('tasks.create')" size="sm">+ Tugas baru</x-ui.button><x-ui.button :href="route('groups.index')" variant="secondary" size="sm">Kelompok saya <x-ui.icon name="arrow-up" /></x-ui.button></div>
     </div>
 
     <div class="ss-dashboard-top">
@@ -55,6 +55,14 @@
                             <div class="ss-task-tags">
                                 <x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Prioritas tinggi', 'medium' => 'Prioritas sedang', 'low' => 'Prioritas rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>
                                 @if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale('id')->translatedFormat('d M, H:i') }}{{ $task->status !== 'done' && $task->deadline->isPast() ? ' · Terlewat' : '' }}</time>@else<span class="ss-micro">Tanpa deadline</span>@endif
+                            @if($task->group_id === null && (int) $task->created_by === (int) auth()->id())
+                                <div class="ss-row">
+                                     <x-ui.button :href="route('tasks.edit', $task)" variant="secondary" size="sm">Edit</x-ui.button>
+                                    @if($task->status !== 'done')
+                                    <form method="POST" action="{{ route('tasks.status', $task) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="done"><x-ui.button type="submit" size="sm">Selesai</x-ui.button></form>
+                                    @endif
+                                </div>
+                            @endif
                             </div>
                         </article>
                     @endforeach
