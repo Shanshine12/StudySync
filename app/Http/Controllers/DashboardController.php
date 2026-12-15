@@ -45,7 +45,7 @@ class DashboardController extends Controller
             $from = $weekStart->copy()->subWeeks($ago);
             $count = $tasks->filter(fn (Task $t) => $t->completed_at?->between($from, $from->copy()->endOfWeek(Carbon::SUNDAY)))->count();
 
-            return [$from->locale('id')->translatedFormat('j M') => $count];
+            return [$from->locale(app()->getLocale())->translatedFormat('j M') => $count];
         });
 
                 // Data tambahan untuk tampilan baru
@@ -129,7 +129,7 @@ class DashboardController extends Controller
         }
 
         return view('calendar', [
-            'label' => $start->copy()->locale('id')->translatedFormat('F Y'),
+            'label' => $start->copy()->locale(app()->getLocale())->translatedFormat('F Y'),
             'prev' => $start->copy()->subMonth()->format('Y-m'),
             'next' => $start->copy()->addMonth()->format('Y-m'),
             'weeks' => $weeks,

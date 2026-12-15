@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="ss-greeting">
         <div>
-            <span class="ss-micro">{{ mb_strtoupper(now()->locale('id')->translatedFormat('l, d F Y')) }}</span>
+            <span class="ss-micro">{{ mb_strtoupper(now()->locale(app()->getLocale())->translatedFormat('l, d F Y')) }}</span>
             <h1>Hey, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }} <span aria-hidden="true">✦</span></h1>
             <p>Selamat datang di ruang belajarmu. Let's get in sync.</p>
         </div>
@@ -54,7 +54,7 @@
                             <div class="ss-task-info"><h3>{{ $task->title }}</h3><p>{{ $task->course_name ?: 'Tanpa mata kuliah' }} · {{ $task->group ? 'Kelompok' : 'Pribadi' }}</p><span class="ss-task-status">{{ ['todo' => 'Belum mulai', 'in_progress' => 'Dikerjakan', 'done' => 'Selesai'][$task->status] ?? $task->status }}</span></div>
                             <div class="ss-task-tags">
                                 <x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Prioritas tinggi', 'medium' => 'Prioritas sedang', 'low' => 'Prioritas rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>
-                                @if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale('id')->translatedFormat('d M, H:i') }}{{ $task->status !== 'done' && $task->deadline->isPast() ? ' · Terlewat' : '' }}</time>@else<span class="ss-micro">Tanpa deadline</span>@endif
+                                @if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale(app()->getLocale())->translatedFormat('d M, H:i') }}{{ $task->status !== 'done' && $task->deadline->isPast() ? ' · Terlewat' : '' }}</time>@else<span class="ss-micro">Tanpa deadline</span>@endif
                             @if($task->group_id === null && (int) $task->created_by === (int) auth()->id())
                                 <div class="ss-row">
                                      <x-ui.button :href="route('tasks.edit', $task)" variant="secondary" size="sm">Edit</x-ui.button>
