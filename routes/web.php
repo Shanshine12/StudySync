@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskCommentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\PreferenceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -42,3 +43,5 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::post('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');

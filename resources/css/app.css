@@ -2658,3 +2658,26 @@ html[data-motion-visibility="hidden"] *:after {
         padding-block: 11px;
     }
 }
+body { zoom: 1.12;}
+
+/* Naikkan teks yang terlalu kecil (di bawah 11px) */
+.ss-micro,
+.ss-badge,
+.ss-task-info p,
+.ss-task-status,
+.ss-task-tags time,
+.ss-mini-group p,
+.ss-course-meta,
+.ss-board-assignee,
+.ss-board-task time,
+.ss-member-list small,
+.ss-progress__label,
+.ss-week-bar__value,
+.ss-week-bar time,
+.ss-board-column > h3,
+.ss-panel-note {
+    font-size: 11px;
+}
+.ss-task-tags .ss-badge {
+    font-size: 10px;
+}

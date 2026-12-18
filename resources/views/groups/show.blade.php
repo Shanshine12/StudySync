@@ -77,7 +77,7 @@
                 @php $canChangeStatus = $isOwner || (int) $task->assigned_to === (int) $me; @endphp
                 <article class="ss-board-task">
                     <h4>{{ $task->title }}</h4>
-                    <div class="ss-row"><x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>@if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale('id')->translatedFormat('d M') }}</time>@endif</div>
+                    <div class="ss-row"><x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'][$task->priority] ?? $task->priority }}</x-ui.badge>@if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale(app()->getLocale())->translatedFormat('d M') }}</time>@endif</div>
                     <div class="ss-board-assignee">@if($task->assignee)<x-ui.avatar :name="$task->assignee->name" tone="sky" /><span>{{ $task->assignee->name }}</span>@else<span>Belum ditugaskan</span>@endif</div>
 
                     @if ($canChangeStatus)
@@ -115,7 +115,7 @@
                             @forelse ($task->comments as $comment)
                                 <li class="rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm">
                                     <strong>{{ $comment->user?->name ?? 'Anggota' }}</strong>
-                                    <span class="ss-form-help">· {{ $comment->created_at->locale('id')->diffForHumans() }}</span>
+                                    <span class="ss-form-help">· {{ $comment->created_at->locale(app()->getLocale())->diffForHumans() }}</span>
                                     <p class="mt-1">{{ $comment->body }}</p>
                                 </li>
                             @empty
@@ -139,7 +139,7 @@
             <h3 class="mb-6">Riwayat aktivitas.</h3>
             <ul class="space-y-3 text-sm">
                 @forelse ($group->activityLogs->take(10) as $log)
-                    <li><p>{{ $log->description }}</p><small class="ss-form-help">{{ $log->created_at->locale('id')->diffForHumans() }}</small></li>
+                    <li><p>{{ $log->description }}</p><small class="ss-form-help">{{ $log->created_at->locale(app()->getLocale())->diffForHumans() }}</small></li>
                 @empty
                     <li class="ss-form-help">Belum ada aktivitas.</li>
                 @endforelse

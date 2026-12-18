@@ -55,7 +55,7 @@
                         <div class="{{ $card }} bg-blush p-5">
                             <div class="{{ $caption }} text-red-800">Bentrok terdeteksi</div>
                             <h3 class="mt-2 text-lg font-bold">
-                                {{ $clash['date']->locale('id')->translatedFormat('j M') }}:
+                                {{ $clash['date']->locale(app()->getLocale())->translatedFormat('j M') }}:
                                 {{ $clash['tasks']->pluck('title')->join(', ') }} dan {{ $clash['activities']->pluck('title')->join(', ') }}
                             </h3>
                             <p class="mt-2 text-sm">
