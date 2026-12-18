@@ -37,19 +37,23 @@
 
     <div class="ss-dashboard-body">
         <div>
-            <section id="tugas" class="ss-task-panel" x-data="taskFilter()" aria-labelledby="tasks-title">
-                <div class="ss-section-heading"><h2 id="tasks-title">On your list.</h2><span class="ss-micro">{{ $tasks->count() }} TUGAS</span></div>
+            <section id="tugas" class="ss-task-panel" aria-labelledby="tasks-title">
+                <div class="ss-section-heading"><h2 id="tasks-title">On your list.</h2><span class="ss-micro">{{ $taskList->total() }} TUGAS</span></div>
+               @php $status = request('status'); @endphp
                 <div class="ss-task-toolbar">
                     <div class="ss-task-filters" aria-label="Filter status tugas">
-                        <x-ui.chip :active="true" @click="status = 'all'" ::class="{ 'is-active': status === 'all' }" ::aria-pressed="status === 'all'">Semua</x-ui.chip>
-                        <x-ui.chip @click="status = 'active'" ::class="{ 'is-active': status === 'active' }" ::aria-pressed="status === 'active'">Aktif</x-ui.chip>
-                        <x-ui.chip @click="status = 'done'" ::class="{ 'is-active': status === 'done' }" ::aria-pressed="status === 'done'">Selesai</x-ui.chip>
+                        <x-ui.chip :href="route('dashboard', ['q' => request('q')]).'#tugas'" :active="! in_array($status, ['active', 'done'])">Semua</x-ui.chip>
+                        <x-ui.chip :href="route('dashboard', ['status' => 'active', 'q' => request('q')]).'#tugas'" :active="$status === 'active'">Aktif</x-ui.chip>
+                        <x-ui.chip :href="route('dashboard', ['status' => 'done', 'q' => request('q')]).'#tugas'" :active="$status === 'done'">Selesai</x-ui.chip>
                     </div>
-                    <label class="ss-search"><span class="sr-only">Cari tugas atau mata kuliah</span><x-ui.icon name="search" /><input type="search" x-model="query" placeholder="Cari tugas..." autocomplete="off"></label>
+                    <form method="GET" action="{{ route('dashboard') }}#tugas">
+                        @if(in_array($status, ['active', 'done']))<input type="hidden" name="status" value="{{ $status }}">@endif
+                        <label class="ss-search"><span class="sr-only">Cari tugas atau mata kuliah</span><x-ui.icon name="search" /><input type="search" name="q" value="{{ request('q') }}" placeholder="Cari tugas..." autocomplete="off"></label>
+                    </form>
                 </div>
                 <div class="ss-task-list" x-ref="items">
-                    @foreach($tasks as $task)
-                        <article class="ss-task-item" data-task data-title="{{ $task->title.' '.$task->course_name }}" data-status="{{ $task->status }}" x-show="matches($el.dataset.title, $el.dataset.status)" x-transition:enter="ss-task-enter" x-transition:enter-start="ss-task-enter-start" x-transition:enter-end="ss-task-enter-end">
+                    @foreach($taskList as $task)
+                        <article class="ss-task-item" data-task>
                             <span @class(['ss-task-state', 'is-done' => $task->status === 'done', 'is-progress' => $task->status === 'in_progress'])><x-ui.icon :name="$task->status === 'done' ? 'check' : ($task->status === 'in_progress' ? 'bolt' : 'book')" /></span>
                             <div class="ss-task-info"><h3>{{ $task->title }}</h3><p>{{ $task->course_name ?: 'Tanpa mata kuliah' }} · {{ $task->group ? 'Kelompok' : 'Pribadi' }}</p><span class="ss-task-status">{{ ['todo' => 'Belum mulai', 'in_progress' => 'Dikerjakan', 'done' => 'Selesai'][$task->status] ?? $task->status }}</span></div>
                             <div class="ss-task-tags">
@@ -67,10 +71,21 @@
                         </article>
                     @endforeach
                 </div>
-                @if($tasks->isEmpty())
-                    <x-ui.card><x-ui.empty-state title="A fresh start." icon="book">Belum ada tugas untukmu. Kelompok dan tugas yang ditugaskan kepadamu akan muncul di sini.</x-ui.empty-state></x-ui.card>
-                @else
-                    <div x-cloak x-show="!hasMatches()"><x-ui.empty-state title="Tugasnya belum ketemu." icon="search">Coba kata kunci lain atau pilih filter Semua.</x-ui.empty-state></div>
+                @if($taskList->isEmpty())
+                    @if($tasks->isEmpty())
+                        <x-ui.card><x-ui.empty-state title="A fresh start." icon="book">Belum ada tugas untukmu. Kelompok dan tugas yang ditugaskan kepadamu akan muncul di sini.</x-ui.empty-state></x-ui.card>
+                    @else
+                        <x-ui.empty-state title="Tugasnya belum ketemu." icon="search">Coba kata kunci lain atau pilih filter Semua.</x-ui.empty-state>
+                    @endif
+                @endif
+                @if($taskList->hasPages())
+                    <div class="ss-row" style="justify-content:space-between;margin-top:16px">
+                        <span class="ss-micro">HAL. {{ $taskList->currentPage() }} / {{ $taskList->lastPage() }}</span>
+                        <div class="ss-row">
+                            @unless($taskList->onFirstPage())<x-ui.button :href="$taskList->previousPageUrl()" variant="secondary" size="sm">← Sebelumnya</x-ui.button>@endunless
+                            @if($taskList->hasMorePages())<x-ui.button :href="$taskList->nextPageUrl()" variant="secondary" size="sm">Berikutnya →</x-ui.button>@endif
+                        </div>
+                    </div>
                 @endif
             </section>
             <section class="ss-section-gap" aria-labelledby="circle-title">
