@@ -14,7 +14,9 @@
                     <div class="{{ $caption }} text-gray-600">Deadline dan kegiatan di luar tugas</div>
                     <h2 class="text-3xl font-bold text-ink">{{ $label }}</h2>
                 </div>
+                
                 <div class="flex gap-2">
+                    <a href="{{ route('activities.index') }}" class="{{ $btn }} font-mono text-xs leading-6">Kegiatan luar</a>
                     <a href="{{ route('calendar', ['month' => $prev]) }}" class="{{ $btn }}" aria-label="Bulan sebelumnya">&lsaquo;</a>
                     <a href="{{ route('calendar') }}" class="{{ $btn }} font-mono text-xs leading-6">Hari ini</a>
                     <a href="{{ route('calendar', ['month' => $next]) }}" class="{{ $btn }}" aria-label="Bulan berikutnya">&rsaquo;</a>
@@ -58,9 +60,9 @@
                                 {{ $clash['date']->locale(app()->getLocale())->translatedFormat('j M') }}:
                                 {{ $clash['tasks']->pluck('title')->join(', ') }} dan {{ $clash['activities']->pluck('title')->join(', ') }}
                             </h3>
-                            <p class="mt-2 text-sm">
-                                Kamu punya {{ $clash['taskHours'] }} jam tugas dan kegiatan lain {{ $clash['activityHours'] }} jam di hari yang sama.
-                                Saran: mulai cicil tugasnya lebih awal.
+                           <p class="mt-2 text-sm">
+                                Dalam 3 hari sejak tanggal itu kamu punya {{ $clash['taskHours'] }} jam tugas dan {{ $clash['activityHours'] }} jam kegiatan lain, melebihi kapasitas {{ $clash['capacity'] }} jam.
+                                Saran: geser deadline internal tugasnya lebih awal, atau minta anggota lain mengambil satu tugas.
                             </p>
                         </div>
                     @endif
