@@ -8,6 +8,7 @@ use App\Http\Controllers\TaskCommentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\WorkloadController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('groups', GroupController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('groups/{group}/workload', [WorkloadController::class, 'show'])->name('groups.workload');
     Route::post('groups/join', [GroupController::class, 'join'])
         ->middleware('throttle:10,1') // batasi percobaan tebak kode undangan
         ->name('groups.join');

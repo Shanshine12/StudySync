@@ -3,7 +3,7 @@
     $maximum = is_numeric($max) && (float) $max > 0 ? (float) $max : 100;
     $current = is_numeric($value) ? min($maximum, max(0, (float) $value)) : 0;
     $percentage = (int) round($current / $maximum * 100);
-    $tone = in_array($tone, ['yellow', 'mint', 'sky', 'peach', 'lilac', 'ink']) ? $tone : 'yellow';
+    $tone = in_array($tone, ['yellow', 'mint', 'sky', 'peach', 'lilac', 'ink', 'blush']) ? $tone : 'yellow';
 @endphp
 <div {{ $attributes->class(['ss-progress', 'ss-progress--sm' => $size === 'sm']) }}>
     @if ($showValue)<div class="ss-progress__label"><span>{{ $label }}</span><span>{{ $percentage }}%</span></div>@endif

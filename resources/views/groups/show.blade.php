@@ -16,7 +16,7 @@
     @endif
 
     <div class="ss-group-summary"><x-ui.card tone="lilac"><span class="ss-eyebrow">LITTLE WINS, TOGETHER</span><h2>Every step counts. <span aria-hidden="true">✦</span></h2><x-ui.progress :value="$group->tasks->where('status', 'done')->count()" :max="max(1, $group->tasks->count())" label="Progres kelompok" /><p class="ss-form-help mt-4">{{ $group->tasks->where('status', 'done')->count() }} dari {{ $group->tasks->count() }} tugas selesai. {{ $group->tasks->isEmpty() ? 'Awal yang baik dimulai di sini.' : 'Sedikit demi sedikit, sampai tujuan.' }}</p></x-ui.card><x-ui.card tone="butter" x-data="copyCode()"><span class="ss-eyebrow">INVITE YOUR PEOPLE</span><div class="ss-invite" x-ref="code">{{ $group->invite_code }}</div><x-ui.button variant="secondary" size="sm" @click="copy()"><x-ui.icon name="copy" /><span x-text="copied ? 'Tersalin!' : 'Salin kode'">Salin kode</span></x-ui.button><p class="ss-form-help mt-3" role="status" x-text="message">Bagikan kode ini ke teman kelompokmu.</p></x-ui.card></div>
-
+    <div class="mb-6"><x-ui.button :href="route('groups.workload', $group)" variant="secondary" size="sm">Lihat beban kerja</x-ui.button></div>
     <div class="ss-section-heading"><h2>The group game plan.</h2><x-ui.badge tone="cream">{{ $group->tasks->count() }} tugas</x-ui.badge></div>
 
     {{-- Form tugas kelompok baru (hanya ketua) --}}
