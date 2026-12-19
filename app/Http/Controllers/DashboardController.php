@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use App\Services\ClashDetector;
 
 class DashboardController extends Controller
 {
@@ -92,7 +93,7 @@ class DashboardController extends Controller
     }
 
     /** Kalender bulanan (mulai Senin) berisi deadline + kegiatan di luar tugas. ?month=YYYY-MM */
-    public function calendar(Request $request): View
+    public function calendar(Request $request, ClashDetector $detector): View
     {
         $user = $request->user();
         $month = (string) $request->query('month');
@@ -106,26 +107,19 @@ class DashboardController extends Controller
         $tasksByDay = $this->tasksOf($user)->whereNotNull('deadline')
             ->groupBy(fn (Task $t) => $t->deadline->format('Y-m-d'));
         $activities = $user->outsideActivities()
-            ->whereDate('start_date', '<=', $gridEnd)
+            ->whereDate('start_date', '<=', $gridEnd->copy()->addDays(2))
             ->whereDate('end_date', '>=', $gridStart)
             ->get();
 
-        $weeks = [];
-        $clash = null;
-        for ($day = $gridStart->copy(); $day->lte($gridEnd); $day->addDay()) {
+       $weeks = [];
+       $clash = null;
+       for ($day = $gridStart->copy(); $day->lte($gridEnd); $day->addDay()) {
             $tasks = $tasksByDay->get($day->format('Y-m-d'), collect());
             $acts = $activities->filter(fn ($a) => $day->between($a->start_date, $a->end_date->copy()->endOfDay()))->values();
-            // Bentrok = ada deadline tugas yang belum selesai di hari yang sama dengan kegiatan lain.
-            $isClash = $acts->isNotEmpty() && $tasks->contains(fn (Task $t) => $t->status !== 'done');
+            $clashInfo = $detector->check($user, $day, $tasksByDay, $activities);
 
-            if ($isClash && ! $clash && $day->month === $start->month) {
-                $clash = [
-                    'date' => $day->copy(),
-                    'tasks' => $tasks->where('status', '!=', 'done'),
-                    'activities' => $acts,
-                    'taskHours' => (float) $tasks->where('status', '!=', 'done')->sum('estimated_hours'),
-                    'activityHours' => (float) $acts->sum('hours_per_day'),
-                ];
+            if ($clashInfo && ! $clash && $day->month === $start->month) {
+                $clash = $clashInfo + ['date' => $day->copy()];
             }
 
             $weeks[intdiv($gridStart->diffInDays($day), 7)][] = [
@@ -134,7 +128,7 @@ class DashboardController extends Controller
                 'isToday' => $day->isToday(),
                 'tasks' => $tasks,
                 'activities' => $acts,
-                'clash' => $isClash,
+                'clash' => $clashInfo !== null,
             ];
         }
 

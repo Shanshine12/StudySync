@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\WorkloadController;
+use App\Http\Controllers\OutsideActivityController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -42,6 +43,7 @@ Route::middleware('auth')->group(function () {
         ->name('groups.tasks.comments.store');
     Route::resource('tasks', TaskController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::patch('tasks/{task}/status', [TaskController::class, 'status'])->name('tasks.status');
+    Route::resource('activities', OutsideActivityController::class)->only(['index', 'store', 'destroy']);
 });
 
 require __DIR__.'/auth.php';
