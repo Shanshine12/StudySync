@@ -2,24 +2,51 @@ import "./bootstrap";
 import Alpine from "alpinejs";
 import { initMotion } from "./motion";
 
-Alpine.data("taskFilter", () => ({
-    status: "all",
-    query: "",
-    matches(title, status) {
-        return (
-            (this.status === "all" ||
-                (this.status === "active"
-                    ? status !== "done"
-                    : status === "done")) &&
-            title
-                .toLocaleLowerCase("id")
-                .includes(this.query.trim().toLocaleLowerCase("id"))
+Alpine.data("liveTasks", () => ({
+    timer: null,
+    controller: null,
+    search(now = false) {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(
+            () => {
+                const url = new URL(window.location.href);
+                const q = this.$refs.q.value.trim();
+                if (q) url.searchParams.set("q", q);
+                else url.searchParams.delete("q");
+                url.searchParams.delete("page");
+                this.load(url);
+            },
+            now ? 0 : 300,
         );
     },
-    hasMatches() {
-        return [
-            ...(this.$refs.items?.querySelectorAll("[data-task]") || []),
-        ].some((item) => this.matches(item.dataset.title, item.dataset.status));
+    intercept(event) {
+        const link = event.target.closest("a.ss-chip, [data-task-pager] a");
+        if (!link) return;
+        event.preventDefault();
+        this.load(new URL(link.href));
+    },
+    async load(url) {
+        this.controller?.abort();
+        this.controller = new AbortController();
+        try {
+            const res = await fetch(url, {
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                signal: this.controller.signal,
+            });
+            if (!res.ok) throw new Error("Request failed");
+            const doc = new DOMParser().parseFromString(
+                await res.text(),
+                "text/html",
+            );
+            for (const key of ["count", "filters", "results"]) {
+                const next = doc.querySelector(`[data-task-${key}]`);
+                const current = this.$root.querySelector(`[data-task-${key}]`);
+                if (next && current) current.innerHTML = next.innerHTML;
+            }
+            window.history.replaceState(null, "", url);
+        } catch (error) {
+            if (error.name !== "AbortError") window.location.href = url;
+        }
     },
 }));
 

@@ -65,6 +65,15 @@ class DashboardController extends Controller
             ->map(fn ($count, $label) => ['label' => $label, 'count' => $count])
             ->values()->take(-4)->values();
 
+         $taskList = Task::with('group')
+            ->visibleTo($user)
+            ->search($request->query('q'))
+            ->ofStatus($request->query('status'))
+            ->orderByRaw("status = 'done'")
+            ->orderByRaw('deadline is null')->orderBy('deadline')
+            ->paginate(6)
+            ->withQueryString()
+            ->fragment('tugas');
         return view('dashboard', [
             'week' => $week,
             'upcoming' => $upcoming,
@@ -78,6 +87,7 @@ class DashboardController extends Controller
             'groups' => $groups,
             'courseProgress' => $courseProgress,
             'weeks' => $weeks,
+            'taskList' => $taskList,
         ]);
     }
 
