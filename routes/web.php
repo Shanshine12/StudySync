@@ -10,6 +10,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\WorkloadController;
 use App\Http\Controllers\OutsideActivityController;
+use App\Http\Controllers\ReminderController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -44,6 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('tasks', TaskController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::patch('tasks/{task}/status', [TaskController::class, 'status'])->name('tasks.status');
     Route::resource('activities', OutsideActivityController::class)->only(['index', 'store', 'destroy']);
+    Route::get('reminders', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::post('reminders/read', [ReminderController::class, 'markAllRead'])->name('reminders.read');
 });
 
 require __DIR__.'/auth.php';

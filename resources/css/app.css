@@ -984,7 +984,8 @@ textarea:focus-visible,
 .ss-search > .ss-icon {
     position: absolute;
     left: 12px;
-    top: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 15px;
     height: 15px;
     pointer-events: none;
@@ -1852,7 +1853,7 @@ textarea:focus-visible,
         min-height: 43px;
     }
     .ss-search > .ss-icon {
-        top: 14px;
+        top: 50%;
     }
     .ss-task-filters {
         width: 100%;
@@ -2658,15 +2659,14 @@ html[data-motion-visibility="hidden"] *:after {
         padding-block: 11px;
     }
 }
-body { zoom: 1.12;}
+body { zoom: 1.12; }
 
-/* Naikkan teks yang terlalu kecil (di bawah 11px) */
+/* Teks kecil minimal 12px */
 .ss-micro,
 .ss-badge,
-.ss-task-info p,
 .ss-task-status,
 .ss-task-tags time,
-.ss-mini-group p,
+.ss-task-tags .ss-badge,
 .ss-course-meta,
 .ss-board-assignee,
 .ss-board-task time,
@@ -2675,9 +2675,27 @@ body { zoom: 1.12;}
 .ss-week-bar__value,
 .ss-week-bar time,
 .ss-board-column > h3,
-.ss-panel-note {
-    font-size: 11px;
+.ss-panel-note,
+.ss-stat-top .ss-micro {
+    font-size: 12px;
 }
-.ss-task-tags .ss-badge {
-    font-size: 10px;
+
+.ss-task-info p,
+.ss-mini-group p {
+    font-size: 13px;
+}
+
+.ss-bell-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #FFE93A;
+    color: #1F1F2E;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
 }
