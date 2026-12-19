@@ -52,6 +52,7 @@
             <x-text-input id="weekly_capacity_hours" name="weekly_capacity_hours" type="number"
                 min="1" max="80" class="mt-1 block w-full"
                 :value="old('weekly_capacity_hours', $user->weekly_capacity_hours)" required />
+                <p class="ss-form-help mt-2">Jam belajar atau mengerjakan tugas per minggu (1–80). Dipakai untuk menghitung beban kerja dan bentrok deadline.</p>
             <x-input-error class="mt-2" :messages="$errors->get('weekly_capacity_hours')" />
         </div>
 

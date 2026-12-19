@@ -8,6 +8,7 @@
             <a href="{{ route('calendar') }}" @class(['ss-nav-link', 'is-active' => request()->routeIs('calendar')]) @if(request()->routeIs('calendar')) aria-current="page" @endif><x-ui.icon name="clock" />{{ __('Kalender') }}</a>
         </nav>
         <div class="ss-nav-actions">
+            @include('partials.reminder-bell')
             <x-ui.preferences />
             <div class="ss-account" @click.outside="accountOpen = false">
                 <button type="button" class="ss-account-trigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen" aria-controls="account-menu">

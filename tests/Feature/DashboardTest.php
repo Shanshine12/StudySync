@@ -63,7 +63,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee(['Januari 2027', 'Final Project', 'Rector Cup', 'Bentrok terdeteksi'])
             ->assertViewHas('clash', fn ($c) => $c['date']->toDateString() === '2027-01-15'
-                && $c['taskHours'] === 10.0 && $c['activityHours'] === 4.0);
+                && $c['taskHours'] === 10.0 && $c['activityHours'] === 8.0); // jendela 15-17 Jan: 2 hari x 4 jam
 
         $this->actingAs($user)->get('/calendar?month=abc')->assertOk();
     }

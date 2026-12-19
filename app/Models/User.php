@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\DeadlineReminder;
 
 class User extends Authenticatable
 {
@@ -67,5 +68,15 @@ class User extends Authenticatable
     public function unavailabilities(): HasMany
     {
         return $this->hasMany(MemberUnavailability::class);
+    }
+
+        public function reminders()
+    {
+        return $this->notifications()->where('type', DeadlineReminder::class);
+    }
+
+    public function unreadReminders()
+    {
+        return $this->reminders()->whereNull('read_at');
     }
 }
