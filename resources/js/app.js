@@ -132,9 +132,9 @@ Alpine.data("focusTimer", (key) => ({
     },
 }));
 
-Alpine.data("copyCode", () => ({
+Alpine.data("copyCode", (messages = {}) => ({
     copied: false,
-    message: "Bagikan kode ini ke teman kelompokmu.",
+    message: messages.idle ?? "Bagikan kode ini ke teman kelompokmu.",
     timeout: null,
     async copy() {
         const value = this.$refs.code.textContent.trim();
@@ -143,14 +143,15 @@ Alpine.data("copyCode", () => ({
                 throw new Error("Clipboard unavailable");
             await navigator.clipboard.writeText(value);
             this.copied = true;
-            this.message = "Kode undangan berhasil disalin.";
+            this.message = messages.copied ?? "Kode undangan berhasil disalin.";
             clearTimeout(this.timeout);
             this.timeout = setTimeout(() => {
                 this.copied = false;
-                this.message = "Bagikan kode ini ke teman kelompokmu.";
+                this.message = messages.idle ?? "Bagikan kode ini ke teman kelompokmu.";
             }, 2500);
         } catch {
             this.message =
+                messages.failed ??
                 "Belum bisa menyalin otomatis. Pilih kode di atas, lalu salin secara manual.";
         }
     },

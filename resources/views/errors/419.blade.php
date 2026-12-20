@@ -1,1 +1,1 @@
-<x-error-page code="419" title="Sesinya sudah kedaluwarsa." message="Muat ulang halaman lalu coba lagi ya." />
+<x-error-page code="419" title="{{ __('Sesinya sudah kedaluwarsa.') }}" message="{{ __('Muat ulang halaman lalu coba lagi ya.') }}" />

@@ -24,13 +24,13 @@ class StoreOutsideActivityRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Nama kegiatan wajib diisi.',
-            'start_date.required' => 'Tanggal mulai wajib diisi.',
-            'end_date.required' => 'Tanggal selesai wajib diisi.',
-            'end_date.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
-            'hours_per_day.required' => 'Isi jam per hari.',
-            'hours_per_day.min' => 'Minimal 0,25 jam per hari.',
-            'hours_per_day.max' => 'Maksimal 24 jam per hari.',
+            'title.required' => __('Nama kegiatan wajib diisi.'),
+            'start_date.required' => __('Tanggal mulai wajib diisi.'),
+            'end_date.required' => __('Tanggal selesai wajib diisi.'),
+            'end_date.after_or_equal' => __('Tanggal selesai tidak boleh sebelum tanggal mulai.'),
+            'hours_per_day.required' => __('Isi jam per hari.'),
+            'hours_per_day.min' => __('Minimal 0,25 jam per hari.'),
+            'hours_per_day.max' => __('Maksimal 24 jam per hari.'),
         ];
     }
 }

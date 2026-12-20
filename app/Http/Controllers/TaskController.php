@@ -31,7 +31,7 @@ class TaskController extends Controller
             'completed_at' => $this->completedAt($data['status'], null),
         ]);
 
-        return redirect()->route('dashboard')->with('status', 'Tugas berhasil dibuat.');
+        return redirect()->route('dashboard')->with('status', __('Tugas berhasil dibuat.'));
     }
 
     public function edit(Request $request, Task $task): View
@@ -53,7 +53,7 @@ class TaskController extends Controller
 
         $task->update($data);
 
-        return redirect()->route('dashboard')->with('status', 'Tugas berhasil diperbarui.');
+        return redirect()->route('dashboard')->with('status', __('Tugas berhasil diperbarui.'));
     }
 
     public function destroy(Task $task): RedirectResponse
@@ -62,7 +62,7 @@ class TaskController extends Controller
 
         $task->delete();
 
-        return redirect()->route('dashboard')->with('status', 'Tugas berhasil dihapus.');
+        return redirect()->route('dashboard')->with('status', __('Tugas berhasil dihapus.'));
     }
 
     /** Ganti status cepat dari Beranda (tombol "Selesai"). */
@@ -79,7 +79,7 @@ class TaskController extends Controller
             'completed_at' => $this->completedAt($status, $task->completed_at),
         ]);
 
-        return back()->with('status', 'Status tugas diperbarui.');
+        return back()->with('status', __('Status tugas diperbarui.'));
     }
 
     /** completed_at dipakai grafik mingguan di Beranda, jadi wajib ikut berubah. */

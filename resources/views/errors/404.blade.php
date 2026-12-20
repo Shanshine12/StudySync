@@ -1,1 +1,1 @@
-<x-error-page code="404" title="Halamannya nggak ketemu." message="Link-nya mungkin salah atau halamannya sudah dihapus." />
+<x-error-page code="404" title="{{ __('Halamannya nggak ketemu.') }}" message="{{ __('Link-nya mungkin salah atau halamannya sudah dihapus.') }}" />
