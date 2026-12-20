@@ -13,5 +13,6 @@
     </main>
     @include('partials.footer')
     @stack('scripts')
+    <x-confirm-dialog />
 </body>
 </html>

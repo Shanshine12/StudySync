@@ -79,4 +79,10 @@ class User extends Authenticatable
     {
         return $this->reminders()->whereNull('read_at');
     }
+
+    /** URL foto profil (null jika belum ada). Memakai host request saat ini. */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? asset('storage/'.$this->avatar_path) : null;
+    }
 }

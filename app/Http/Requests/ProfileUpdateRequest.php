@@ -34,6 +34,17 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'weekly_capacity_hours' => ['required', 'integer', 'min:1', 'max:80'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_avatar' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'avatar.image' => __('Foto harus berupa gambar JPG, PNG, atau WebP.'),
+            'avatar.mimes' => __('Foto harus berupa gambar JPG, PNG, atau WebP.'),
+            'avatar.max' => __('Ukuran foto maksimal 2 MB.'),
         ];
     }
 }

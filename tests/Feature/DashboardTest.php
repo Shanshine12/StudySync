@@ -22,7 +22,7 @@ class DashboardTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('A fresh start.');
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee(__('A fresh start.'));
         $this->actingAs($user)->get('/calendar')->assertOk()->assertDontSee('Bentrok terdeteksi');
     }
 

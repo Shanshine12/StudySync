@@ -1,4 +1,10 @@
+let refreshPage = null;
+
 export function initMotion() {
+    if (refreshPage) {
+        refreshPage();
+        return;
+    }
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -76,14 +82,7 @@ export function initMotion() {
 
     const reveals =
         ".ss-greeting, .ss-page-heading, .ss-landing-copy, .ss-centered-heading, .ss-card, .ss-welcome-copy, .ss-focus, .ss-note-card, .ss-task-item, .ss-mini-group, .ss-board-task, .ss-join-panel";
-    const watched = [
-        ...new Set([
-            ...document.querySelectorAll(reveals),
-            ...document.querySelectorAll(
-                "[data-marquee], [data-count-to], [data-grow]",
-            ),
-        ]),
-    ];
+    let watched = [];
     function enter(element, index) {
         element.classList.add("ss-in-view");
         if (played.has(element)) return;
@@ -115,8 +114,9 @@ export function initMotion() {
             );
         }
     }
+    let observer = null;
     if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
+        observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting)
@@ -126,7 +126,6 @@ export function initMotion() {
             },
             { threshold: 0.08 },
         );
-        watched.forEach((element) => observer.observe(element));
         window.addEventListener("pagehide", () => {
             observer.disconnect();
             stopMotion();
@@ -140,9 +139,25 @@ export function initMotion() {
     }
 
     // A soft light follows the pointer, only on roomy, non-form cards.
+    function enhance() {
+        observer?.disconnect();
+        watched = [
+            ...new Set([
+                ...document.querySelectorAll(reveals),
+                ...document.querySelectorAll(
+                    "[data-marquee], [data-count-to], [data-grow]",
+                ),
+            ]),
+        ];
+        watched.forEach((element) => observer?.observe(element));
+        enhanceCards();
+    }
+    function enhanceCards() {
     document
         .querySelectorAll(".ss-stat, .ss-feature-card, .ss-welcome-banner")
         .forEach((card) => {
+            if (card.dataset.lit) return;
+            card.dataset.lit = "1";
             let frame = null;
             card.addEventListener(
                 "pointermove",
@@ -174,6 +189,9 @@ export function initMotion() {
                 card.style.removeProperty("--ss-pointer-y");
             });
         });
+    }
+    enhance();
+    refreshPage = enhance;
 
     function ripple(button, x, y) {
         if (

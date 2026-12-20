@@ -4,7 +4,7 @@
     <x-ui.card>
         @include('tasks._form', ['action' => route('tasks.update', $task), 'submit' => __('Simpan perubahan'), 'courses' => $courses, 'task' => $task])
 
-        <form method="POST" action="{{ route('tasks.destroy', $task) }}" class="mt-6" onsubmit="return confirm(@js(__('Hapus tugas ini?')))">
+        <form method="POST" action="{{ route('tasks.destroy', $task) }}" class="mt-6" data-confirm="{{ __('Hapus tugas ini?') }}">
             @csrf @method('DELETE')
             <x-danger-button>{{ __('Hapus tugas') }}</x-danger-button>
         </form>

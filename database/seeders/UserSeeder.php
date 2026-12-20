@@ -9,25 +9,26 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Ganti nama "Anggota 5" dan "Anggota 6" dengan nama anggota tim yang sebenarnya.
+        // Nama, email, peran, kapasitas jam per minggu (dibuat bervariasi supaya
+        // halaman Beban kerja menampilkan zona aman, waspada, dan overload).
         $users = [
-            ['Shanaa', 'shanaa@studysync.test', 'admin'],
-            ['Erlangga', 'erlangga@studysync.test', 'user'],
-            ['Joshua', 'joshua@studysync.test', 'user'],
-            ['Owen', 'owen@studysync.test', 'user'],
-            ['Diego', 'diego@studysync.test', 'user'],
-            ['Pandu', 'pandu6@studysync.test', 'user'],
+            ['Shanaa', 'shanaa@studysync.test', 'admin', 30],
+            ['Erlangga', 'erlangga@studysync.test', 'user', 20],
+            ['Joshua', 'joshua@studysync.test', 'user', 18],
+            ['Owen', 'owen@studysync.test', 'user', 25],
+            ['Diego', 'diego@studysync.test', 'user', 20],
+            ['Pandu', 'pandu6@studysync.test', 'user', 15],
         ];
 
         User::unguarded(function () use ($users) {
-            foreach ($users as [$name, $email, $role]) {
+            foreach ($users as [$name, $email, $role, $capacity]) {
                 User::updateOrCreate(
                     ['email' => $email],
                     [
                         'name' => $name,
                         'password' => 'password', // di-hash otomatis oleh cast pada model User
                         'role' => $role,
-                        'weekly_capacity_hours' => 20,
+                        'weekly_capacity_hours' => $capacity,
                         'email_verified_at' => now(),
                     ]
                 );

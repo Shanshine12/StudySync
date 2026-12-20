@@ -1,0 +1,139 @@
+/* Perapian kecil StudySync (dimuat setelah app.css). */
+
+/* Teks sedikit lebih tebal dan kontras. */
+:root {
+    --ss-muted: #45434f;
+}
+body {
+    font-weight: 480;
+}
+
+/* Tombol bahasa di navbar gelap: bahasa aktif berwarna kuning. */
+.ss-header .ss-chip {
+    background: transparent;
+    color: var(--ss-cream);
+    border-color: rgba(255, 248, 225, 0.4);
+}
+.ss-header .ss-chip:hover {
+    background: rgba(255, 248, 225, 0.14);
+    border-color: var(--ss-cream);
+}
+.ss-header .ss-chip.is-active {
+    background: var(--ss-yellow);
+    color: var(--ss-ink);
+    border-color: var(--ss-yellow);
+    font-weight: 700;
+}
+
+/* Kalender: hari ini. */
+.ss-today-cell {
+    background: #efe9fb;
+}
+.ss-today-dot {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ss-ink);
+    color: var(--ss-cream);
+}
+
+/* Grafik 7 hari. */
+.ss-week-bars {
+    gap: 10px;
+}
+.ss-week-bar__value,
+.ss-week-bar time {
+    font-size: 11px;
+}
+.ss-week-bar.is-today time {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ss-week-bar.is-today .ss-week-bar__fill {
+    background: var(--ss-ink);
+}
+
+/* Foto profil. */
+.ss-avatar {
+    overflow: hidden;
+}
+.ss-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ss-avatar--lg {
+    width: 72px;
+    height: 72px;
+    font-size: 22px;
+}
+
+/* Dialog konfirmasi. */
+.ss-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.ss-modal[x-cloak] {
+    display: none;
+}
+.ss-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(31, 31, 46, 0.55);
+}
+.ss-modal__panel {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 26px;
+    border: var(--ss-line);
+    border-radius: var(--ss-radius);
+    background: #fffdf5;
+    box-shadow: var(--ss-shadow);
+}
+.ss-modal__panel h3 {
+    margin: 10px 0 6px;
+    font-size: 22px;
+}
+.ss-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+/* Bilah progres Turbo. */
+.turbo-progress-bar {
+    height: 4px;
+    background: var(--ss-yellow);
+    box-shadow: 0 1px 0 var(--ss-ink);
+}
+
+/* Tombol bisu timer fokus. */
+.ss-focus-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ss-timer-mute {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.ss-timer-mute:hover {
+    background: rgba(255, 248, 225, 0.14);
+}

@@ -34,8 +34,8 @@
                             @foreach ($week as $day)
                                 <div class="min-h-24 space-y-1 border border-dashed border-gray-300 p-1.5
                                     {{ $day['clash'] ? '!border-2 !border-solid !border-red-500 bg-blush/40' : '' }}
-                                    {{ $day['isToday'] ? 'bg-butter' : '' }}">
-                                    <div class="text-sm font-bold {{ $day['inMonth'] ? '' : 'text-gray-400' }}">{{ $day['date']->day }}</div>
+                                    {{ $day['isToday'] ? 'ss-today-cell' : '' }}">
+                                    <div class="text-sm font-bold {{ $day['inMonth'] ? '' : 'text-gray-400' }}">@if ($day['isToday'])<span class="ss-today-dot" aria-label="{{ __('Hari ini') }}">{{ $day['date']->day }}</span>@else{{ $day['date']->day }}@endif</div>
                                     @foreach ($day['tasks'] as $task)
                                         <span class="{{ $pill }} {{ $task->status === 'done' ? 'bg-gray-100 text-gray-500 line-through' : ($priorityBg[$task->priority] ?? 'bg-white') }}"
                                               title="{{ $task->title }} &middot; {{ $task->deadline->format('H:i') }}">{{ $task->title }}</span>
