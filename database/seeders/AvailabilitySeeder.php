@@ -15,7 +15,8 @@ class AvailabilitySeeder extends Seeder
         $u = User::pluck('id', 'name');
         $final = Group::where('name', 'Final Project Web Programming')->firstOrFail();
 
-        // Contoh kegiatan di luar tugas, dipakai untuk deteksi bentrok deadline.
+        // Kegiatan di luar tugas, dipakai untuk beban kerja dan deteksi bentrok deadline.
+        // Shanaa: kepanitiaan yang menutupi deadline tugas, sehingga muncul "Bentrok" di kalender.
         OutsideActivity::create([
             'user_id' => $u['Shanaa'],
             'title' => 'Panitia Rector Cup',
@@ -24,7 +25,15 @@ class AvailabilitySeeder extends Seeder
             'hours_per_day' => 4,
         ]);
 
-        // Contoh anggota berhalangan, dipakai untuk demo Rescue Mode.
+        OutsideActivity::create([
+            'user_id' => $u['Erlangga'],
+            'title' => 'Lomba Hackathon',
+            'start_date' => now()->addDays(2)->toDateString(),
+            'end_date' => now()->addDays(4)->toDateString(),
+            'hours_per_day' => 2,
+        ]);
+
+        // Anggota berhalangan, dipakai untuk demo Rescue Mode (rencana pengembangan).
         MemberUnavailability::create([
             'user_id' => $u['Joshua'],
             'group_id' => $final->id,

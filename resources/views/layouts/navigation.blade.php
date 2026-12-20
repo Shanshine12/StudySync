@@ -12,7 +12,7 @@
             <x-ui.preferences />
             <div class="ss-account" @click.outside="accountOpen = false">
                 <button type="button" class="ss-account-trigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen" aria-controls="account-menu">
-                    <x-ui.avatar :name="auth()->user()->name" tone="butter" />
+                    <x-ui.avatar :user="auth()->user()" tone="butter" />
                     <span class="ss-account-name">{{ auth()->user()->name }}</span><x-ui.icon name="chevron" />
                 </button>
                 <div class="ss-account-menu" id="account-menu" x-cloak x-show="accountOpen" x-transition>

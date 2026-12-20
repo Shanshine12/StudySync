@@ -13,9 +13,24 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
+
+        <div>
+            <x-input-label for="avatar" :value="__('Foto profil')" />
+            <div class="mt-2 flex items-center gap-4">
+                <x-ui.avatar :user="$user" tone="butter" class="ss-avatar--lg" />
+                <div>
+                    <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm">
+                    <p class="ss-form-help mt-1">{{ __('JPG, PNG, atau WebP. Maksimal 2 MB.') }}</p>
+                </div>
+            </div>
+            @if ($user->avatar_path)
+                <label class="mt-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="remove_avatar" value="1"> {{ __('Hapus foto profil') }}</label>
+            @endif
+            <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+        </div>
 
         <div>
             <x-input-label for="name" :value="__('Name')" />

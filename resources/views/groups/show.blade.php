@@ -78,7 +78,7 @@
                 <article class="ss-board-task">
                     <h4>{{ $task->title }}</h4>
                     <div class="ss-row"><x-ui.badge :tone="['high' => 'blush', 'medium' => 'butter', 'low' => 'mint'][$task->priority] ?? 'butter'">{{ ['high' => __('Tinggi'), 'medium' => __('Sedang'), 'low' => __('Rendah')][$task->priority] ?? $task->priority }}</x-ui.badge>@if($task->deadline)<time datetime="{{ $task->deadline->toIso8601String() }}">{{ $task->deadline->locale(app()->getLocale())->translatedFormat('d M') }}</time>@endif</div>
-                    <div class="ss-board-assignee">@if($task->assignee)<x-ui.avatar :name="$task->assignee->name" tone="sky" /><span>{{ $task->assignee->name }}</span>@else<span>{{ __('Belum ditugaskan') }}</span>@endif</div>
+                    <div class="ss-board-assignee">@if($task->assignee)<x-ui.avatar :user="$task->assignee" tone="sky" /><span>{{ $task->assignee->name }}</span>@else<span>{{ __('Belum ditugaskan') }}</span>@endif</div>
 
                     @if ($canChangeStatus)
                         <form method="POST" action="{{ route('groups.tasks.status', [$group, $task]) }}" class="mt-3">
@@ -103,7 +103,7 @@
                                 @endforeach
                             </select>
                         </form>
-                        <form method="POST" action="{{ route('groups.tasks.destroy', [$group, $task]) }}" class="mt-2" onsubmit="return confirm(@js(__('Hapus tugas ini?')))">
+                        <form method="POST" action="{{ route('groups.tasks.destroy', [$group, $task]) }}" class="mt-2" data-confirm="{{ __('Hapus tugas ini?') }}">
                             @csrf @method('DELETE')
                             <x-danger-button>{{ __('Hapus') }}</x-danger-button>
                         </form>
@@ -133,7 +133,7 @@
             @empty<p class="ss-form-help py-5 text-center">{{ $status === 'done' ? __('Little wins akan muncul di sini.') : __('Belum ada tugas.') }}</p>@endforelse</div></div>
         @endforeach
     </section><aside>
-        <x-ui.card><h3 class="mb-6">{{ __('Meet your circle.') }}</h3><ul class="ss-member-list">@foreach($group->members as $member)<li><x-ui.avatar :name="$member->name" :tone="['lilac','peach','mint','sky'][$loop->index % 4]" /><div class="ss-member-info"><strong>{{ $member->name }}</strong><small>{{ $group->tasks->where('assigned_to', $member->id)->where('status', 'done')->count() }} {{ __('tugas selesai') }}</small></div><x-ui.badge :tone="$member->pivot->role === 'owner' ? 'yellow' : 'cream'">{{ $member->pivot->role === 'owner' ? __('Ketua') : __('Anggota') }}</x-ui.badge></li>@endforeach</ul></x-ui.card>
+        <x-ui.card><h3 class="mb-6">{{ __('Meet your circle.') }}</h3><ul class="ss-member-list">@foreach($group->members as $member)<li><x-ui.avatar :user="$member" :tone="['lilac','peach','mint','sky'][$loop->index % 4]" /><div class="ss-member-info"><strong>{{ $member->name }}</strong><small>{{ $group->tasks->where('assigned_to', $member->id)->where('status', 'done')->count() }} {{ __('tugas selesai') }}</small></div><x-ui.badge :tone="$member->pivot->role === 'owner' ? 'yellow' : 'cream'">{{ $member->pivot->role === 'owner' ? __('Ketua') : __('Anggota') }}</x-ui.badge></li>@endforeach</ul></x-ui.card>
 
         <x-ui.card class="mt-6">
             <h3 class="mb-6">{{ __('Riwayat aktivitas.') }}</h3>

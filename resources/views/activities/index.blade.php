@@ -35,7 +35,7 @@
                     <strong>{{ $activity->title }}</strong>
                     <p class="ss-form-help">{{ $activity->start_date->locale(app()->getLocale())->translatedFormat('j M Y') }} – {{ $activity->end_date->locale(app()->getLocale())->translatedFormat('j M Y') }} · {{ (float) $activity->hours_per_day }} {{ __('jam/hari') }}</p>
                 </div>
-                <form method="POST" action="{{ route('activities.destroy', $activity) }}" onsubmit="return confirm(@js(__('Hapus kegiatan ini?')))">
+                <form method="POST" action="{{ route('activities.destroy', $activity) }}" data-confirm="{{ __('Hapus kegiatan ini?') }}">
                     @csrf
                     @method('DELETE')
                     <x-ui.button type="submit" variant="secondary" size="sm">{{ __('Hapus') }}</x-ui.button>

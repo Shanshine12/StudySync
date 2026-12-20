@@ -18,7 +18,7 @@
             <x-ui.artwork />
         </section>
         <section class="ss-focus" x-data="focusTimer('studysync-focus-{{ auth()->id() }}')" aria-labelledby="focus-title" :class="{ 'is-running': running, 'is-finished': finished }">
-            <div class="ss-focus-top"><h2 id="focus-title" class="ss-eyebrow">{{ __('LET\'S FOCUS') }}</h2><x-ui.icon name="bolt" /></div>
+            <div class="ss-focus-top"><h2 id="focus-title" class="ss-eyebrow">{{ __('LET\'S FOCUS') }}</h2><span class="ss-focus-tools"><button type="button" class="ss-timer-mute" @click="toggleMute()" :aria-pressed="muted" :aria-label="muted ? @js(__('Nyalakan bunyi timer')) : @js(__('Matikan bunyi timer'))" :title="muted ? @js(__('Nyalakan bunyi timer')) : @js(__('Matikan bunyi timer'))"><svg x-show="!muted" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><svg x-cloak x-show="muted" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button><x-ui.icon name="bolt" /></span></div>
             <div class="ss-timer" role="timer" aria-label="{{ __('Sisa waktu fokus') }}" x-text="display">25:00</div>
             <p class="ss-focus-desc" role="status" x-text="finished ? @js(__('Sesi selesai. Saatnya istirahat!')) : @js(__('25 menit untuk satu langkah kecil.'))">{{ __('25 menit untuk satu langkah kecil.') }}</p>
             <div class="ss-timer-controls">
@@ -110,9 +110,16 @@
             </x-ui.card>
             <x-ui.card tone="mint">
                 <div class="ss-between"><h3 style="font-size:20px">{{ __('Keep it going.') }}</h3><x-ui.icon name="bolt" /></div>
-                <p class="ss-form-help mt-2">{{ __('Tugas selesai · 4 minggu terakhir') }}</p>
-                <div class="ss-week-bars" role="img" aria-label="{{ $weeks->map(fn ($week) => __('Minggu :label: :count tugas selesai', ['label' => $week['label'], 'count' => $week['count']]))->join('; ') }}">
-                    @foreach($weeks as $week)<div class="ss-week-bar" title="{{ __('Minggu :label: :count tugas selesai', ['label' => $week['label'], 'count' => $week['count']]) }}"><span class="ss-week-bar__value">{{ $week['count'] }}</span><span class="ss-week-bar__fill" data-grow="y" style="height: {{ max(2, $week['count'] / max(1, $weeks->max('count')) * 78) }}px"></span><time>{{ $week['label'] }}</time></div>@endforeach
+                <p class="ss-form-help mt-2">{{ __('Tugas selesai · 7 hari terakhir') }}</p>
+                @php $maxDay = max(1, $days->max('count')); @endphp
+                <div class="ss-week-bars" role="img" aria-label="{{ $days->map(fn ($day) => __(':date: :count tugas selesai', ['date' => $day['date'], 'count' => $day['count']]))->join('; ') }}">
+                    @foreach($days as $day)
+                        <div class="ss-week-bar {{ $day['today'] ? 'is-today' : '' }}" title="{{ __(':date: :count tugas selesai', ['date' => $day['date'], 'count' => $day['count']]) }}">
+                            <span class="ss-week-bar__value">{{ $day['count'] }}</span>
+                            <span class="ss-week-bar__fill" data-grow="y" style="height: {{ max(2, $day['count'] / $maxDay * 78) }}px"></span>
+                            <time>{{ $day['label'] }}</time>
+                        </div>
+                    @endforeach
                 </div>
             </x-ui.card>
             <div class="ss-note-card"><x-ui.icon name="heart" /><h3>{{ __('Progress, not') }}<br>{{ __('perfection.') }}</h3><p>{{ __('Istirahat juga bagian dari proses.') }} <span aria-hidden="true">✦</span></p></div>

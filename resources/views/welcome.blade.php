@@ -12,7 +12,7 @@
     <main id="main-content" tabindex="-1">
         <section class="ss-landing-hero">
             <div class="ss-landing-copy"><span class="ss-eyebrow">{{ __('A LITTLE SPACE FOR YOUR BIG IDEAS') }}</span><h1>{{ __('Study better.') }}<br>{{ __('Stress less.') }}<br>{{ __('Stay') }} <span class="ss-highlight">{{ __('in sync.') }}</span></h1><p>{{ __('Kerjain tugas, atur waktu belajar, dan jadi lebih produktif bareng teman teman kamu.') }}</p><div class="ss-row"><x-ui.button :href="auth()->check() ? route('dashboard') : route('register')" variant="dark" size="lg">Let's get started <x-ui.icon name="arrow-up" /></x-ui.button><a class="ss-link text-xs" href="#how-it-works">{{ __('Kenalan dulu') }}</a></div></div>
-            <div class="ss-landing-visual"><x-ui.artwork /><span class="ss-handnote">{{ __('made for your next little win ↗') }}</span></div>
+            <div class="ss-landing-visual"><x-ui.artwork /><span class="ss-handnote">{{ __('made for your next little win') }}</span></div>
         </section>
         <x-ui.marquee :duration="28" :reverse="true" label="{{ __('Your study essentials') }}" :items="[__('find your focus'), __('meet your people'), __('make little wins'), __('repeat')]" />
         <section class="ss-features" id="how-it-works">

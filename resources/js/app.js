@@ -1,4 +1,6 @@
 import "./bootstrap";
+import "@hotwired/turbo";
+import "../css/polish.css";
 import Alpine from "alpinejs";
 import { initMotion } from "./motion";
 
@@ -56,7 +58,14 @@ Alpine.data("focusTimer", (key) => ({
     endAt: null,
     finished: false,
     interval: null,
+    audio: null,
+    muted: false,
     init() {
+        try {
+            this.muted = localStorage.getItem("studysync-timer-muted") === "1";
+        } catch {
+            /* Sound preference is optional. */
+        }
         try {
             const saved = JSON.parse(sessionStorage.getItem(key));
             if (
@@ -102,7 +111,48 @@ Alpine.data("focusTimer", (key) => ({
             this.finished = true;
             this.endAt = null;
             this.save();
+            this.chime();
             this.$dispatch("studysync:celebrate");
+        }
+    },
+    toggleMute() {
+        this.muted = !this.muted;
+        try {
+            localStorage.setItem("studysync-timer-muted", this.muted ? "1" : "0");
+        } catch {
+            /* Sound preference is optional. */
+        }
+        if (!this.muted) this.chime();
+    },
+    unlockAudio() {
+        try {
+            this.audio ??= new (window.AudioContext || window.webkitAudioContext)();
+            this.audio.resume?.();
+        } catch {
+            /* Sound is optional. */
+        }
+    },
+    chime() {
+        if (this.muted) return;
+        try {
+            this.unlockAudio();
+            const ctx = this.audio;
+            if (!ctx) return;
+            [659.25, 783.99, 1046.5].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const t = ctx.currentTime + i * 0.28;
+                osc.type = "sine";
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+                osc.connect(gain).connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.6);
+            });
+        } catch {
+            /* Sound is optional. */
         }
     },
     toggle() {
@@ -115,6 +165,7 @@ Alpine.data("focusTimer", (key) => ({
                 this.remaining = 1500;
                 this.finished = false;
             }
+            this.unlockAudio();
             this.running = true;
             this.endAt = Date.now() + this.remaining * 1000;
         }
@@ -160,6 +211,54 @@ Alpine.data("copyCode", (messages = {}) => ({
     },
 }));
 
+Alpine.store("confirm", {
+    open: false,
+    message: "",
+    label: "",
+    form: null,
+    previous: null,
+    ask(form) {
+        this.form = form;
+        this.message = form.dataset.confirm;
+        this.label =
+            form.dataset.confirmLabel ||
+            document.getElementById("confirm-dialog")?.dataset.defaultLabel ||
+            "OK";
+        this.previous = document.activeElement;
+        this.open = true;
+        setTimeout(() => document.getElementById("confirm-cancel")?.focus(), 30);
+    },
+    accept() {
+        const form = this.form;
+        this.open = false;
+        this.form = null;
+        if (!form) return;
+        form.dataset.confirmed = "1";
+        form.requestSubmit();
+        setTimeout(() => delete form.dataset.confirmed, 500);
+    },
+    close() {
+        if (!this.open) return;
+        this.open = false;
+        this.form = null;
+        this.previous?.focus?.();
+    },
+});
+
+// Form bertanda data-confirm meminta persetujuan lewat dialog sendiri.
+document.addEventListener(
+    "submit",
+    (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (!form.dataset.confirm || form.dataset.confirmed) return;
+        event.preventDefault();
+        Alpine.store("confirm").ask(form);
+    },
+    true,
+);
+
 window.Alpine = Alpine;
 initMotion();
+document.addEventListener("turbo:load", () => initMotion());
 Alpine.start();

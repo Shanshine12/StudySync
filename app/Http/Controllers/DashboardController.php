@@ -41,16 +41,21 @@ class DashboardController extends Controller
             ])
             ->sortByDesc('active');
 
-        // Jumlah tugas selesai per minggu, 5 minggu terakhir.
-        $weekly = collect(range(4, 0))->mapWithKeys(function (int $ago) use ($tasks, $weekStart) {
-            $from = $weekStart->copy()->subWeeks($ago);
-            $count = $tasks->filter(fn (Task $t) => $t->completed_at?->between($from, $from->copy()->endOfWeek(Carbon::SUNDAY)))->count();
+        // Jumlah tugas selesai per hari, 7 hari terakhir (hari ini paling kanan).
+        $days = collect(range(6, 0))->map(function (int $ago) use ($tasks) {
+            $day = now()->subDays($ago)->startOfDay();
+            $localized = $day->copy()->locale(app()->getLocale());
 
-            return [$from->locale(app()->getLocale())->translatedFormat('j M') => $count];
+            return [
+                'label' => $localized->translatedFormat('D'),
+                'date' => $localized->translatedFormat('j M'),
+                'count' => $tasks->filter(fn (Task $t) => $t->completed_at?->isSameDay($day))->count(),
+                'today' => $ago === 0,
+            ];
         });
 
                 // Data tambahan untuk tampilan baru
-        $groups = $user->groups()->with('members:id,name')
+        $groups = $user->groups()->with('members:id,name,avatar_path')
             ->withCount(['members', 'tasks', 'tasks as completed_tasks_count' => fn ($q) => $q->where('status', 'done')])
             ->latest('groups.created_at')->get();
 
@@ -62,9 +67,6 @@ class DashboardController extends Controller
                 'active' => $items->where('status', '!=', 'done')->count(),
             ])->values();
 
-        $weeks = $weekly
-            ->map(fn ($count, $label) => ['label' => $label, 'count' => $count])
-            ->values()->take(-4)->values();
 
          $taskList = Task::with('group')
             ->visibleTo($user)
@@ -79,7 +81,7 @@ class DashboardController extends Controller
             'week' => $week,
             'upcoming' => $upcoming,
             'courses' => $courses,
-            'weekly' => $weekly,
+            'days' => $days,
             'tasks' => $tasks->sortBy(fn (Task $t) => $t->status === 'done' ? 1 : 0)->values(),
             'active' => $open,
             'completed' => $week['allDone'],
@@ -87,7 +89,6 @@ class DashboardController extends Controller
             'overdue' => $open->filter(fn (Task $t) => $t->deadline?->isPast())->count(),
             'groups' => $groups,
             'courseProgress' => $courseProgress,
-            'weeks' => $weeks,
             'taskList' => $taskList,
         ]);
     }

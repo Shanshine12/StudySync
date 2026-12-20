@@ -270,5 +270,16 @@
     ":user berkomentar pada tugas ':title'.": ":user commented on the task \":title\".",
     "Kode undangan berhasil disalin.": "Invite code copied.",
     "Belum bisa menyalin otomatis. Pilih kode di atas, lalu salin secara manual.": "Couldn't copy automatically. Select the code above and copy it manually.",
-    "Kembali ke beranda": "Back to home"
+    "Kembali ke beranda": "Back to home",
+    "Tugas selesai · 7 hari terakhir": "Tasks done · last 7 days",
+    ":date: :count tugas selesai": ":date: :count tasks done",
+    "Foto harus berupa gambar JPG, PNG, atau WebP.": "The photo must be a JPG, PNG, or WebP image.",
+    "Ukuran foto maksimal 2 MB.": "The photo may not be larger than 2 MB.",
+    "Foto profil": "Profile photo",
+    "JPG, PNG, atau WebP. Maksimal 2 MB.": "JPG, PNG, or WebP. Max 2 MB.",
+    "Hapus foto profil": "Remove profile photo",
+    "KONFIRMASI": "CONFIRM",
+    "Tindakan ini tidak bisa dibatalkan.": "This action cannot be undone.",
+    "Matikan bunyi timer": "Mute timer sound",
+    "Nyalakan bunyi timer": "Unmute timer sound"
 }
