@@ -13,14 +13,13 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('locale', 5)->default('id')->after('role');
-            $table->string('font_size', 10)->default('normal')->after('locale');
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['locale', 'font_size']);
+            $table->dropColumn('locale');
         });
     }
 };

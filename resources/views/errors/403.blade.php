@@ -1,1 +1,1 @@
-<x-error-page code="403" title="Kamu nggak punya akses ke sini." message="Halaman ini hanya bisa dibuka oleh pemiliknya atau ketua kelompok." />
+<x-error-page code="403" title="{{ __('Kamu nggak punya akses ke sini.') }}" message="{{ __('Halaman ini hanya bisa dibuka oleh pemiliknya atau ketua kelompok.') }}" />

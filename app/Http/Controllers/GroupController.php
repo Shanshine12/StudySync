@@ -38,7 +38,7 @@ class GroupController extends Controller
 
         return redirect()
             ->route('groups.show', $group)
-            ->with('status', 'Kelompok berhasil dibuat. Bagikan kode undangannya ke anggota.');
+            ->with('status', __('Kelompok berhasil dibuat. Bagikan kode undangannya ke anggota.'));
     }
 
     public function show(Group $group): View
@@ -64,7 +64,7 @@ class GroupController extends Controller
 
         if (! $group) {
             return back()
-                ->withErrors(['invite_code' => 'Kode undangan tidak ditemukan. Periksa lagi kodenya.'])
+                ->withErrors(['invite_code' => __('Kode undangan tidak ditemukan. Periksa lagi kodenya.')])
                 ->withInput();
         }
 
@@ -73,7 +73,7 @@ class GroupController extends Controller
         if ($group->members()->whereKey($user->id)->exists()) {
             return redirect()
                 ->route('groups.show', $group)
-                ->with('status', 'Kamu sudah menjadi anggota kelompok ini.');
+                ->with('status', __('Kamu sudah menjadi anggota kelompok ini.'));
         }
 
         $group->members()->attach($user->id, [
@@ -83,6 +83,6 @@ class GroupController extends Controller
 
         return redirect()
             ->route('groups.show', $group)
-            ->with('status', 'Berhasil bergabung ke kelompok.');
+            ->with('status', __('Berhasil bergabung ke kelompok.'));
     }
 }

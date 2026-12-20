@@ -28,9 +28,9 @@ class StoreTaskRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Judul tugas wajib diisi.',
-            'priority.required' => 'Pilih prioritas tugas.',
-            'deadline.date' => 'Format deadline tidak valid.',
+            'title.required' => __('Judul tugas wajib diisi.'),
+            'priority.required' => __('Pilih prioritas tugas.'),
+            'deadline.date' => __('Format deadline tidak valid.'),
         ];
     }
 }

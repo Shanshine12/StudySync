@@ -48,7 +48,7 @@ class GroupTaskController extends Controller
         $user = $request->user();
 
         if (! $this->isGroupOwner($user, $group)) {
-            abort(403, 'Hanya ketua kelompok yang dapat membuat tugas kelompok.');
+            abort(403, __('Hanya ketua kelompok yang dapat membuat tugas kelompok.'));
         }
 
         $validated = $request->validate([
@@ -65,7 +65,7 @@ class GroupTaskController extends Controller
             $assignee = User::findOrFail($validated['assigned_to']);
             if (! $this->isGroupMember($assignee, $group)) {
                 return back()->withErrors([
-                    'assigned_to' => 'User yang ditugaskan bukan anggota kelompok ini.',
+                    'assigned_to' => __('User yang ditugaskan bukan anggota kelompok ini.'),
                 ]);
             }
         }
@@ -93,7 +93,7 @@ class GroupTaskController extends Controller
             $this->logActivity($group->id, $user->id, $task->id, 'created_task', $desc);
         });
 
-        return back()->with('status', 'Tugas kelompok berhasil dibuat.');
+        return back()->with('status', __('Tugas kelompok berhasil dibuat.'));
     }
 
     public function assign(Request $request, Group $group, Task $task): RedirectResponse
@@ -103,7 +103,7 @@ class GroupTaskController extends Controller
         $user = $request->user();
 
         if (! $this->isGroupOwner($user, $group)) {
-            abort(403, 'Hanya ketua kelompok yang dapat menugaskan anggota.');
+            abort(403, __('Hanya ketua kelompok yang dapat menugaskan anggota.'));
         }
 
         $validated = $request->validate([
@@ -116,7 +116,7 @@ class GroupTaskController extends Controller
             $assignee = User::findOrFail($newAssigneeId);
             if (! $this->isGroupMember($assignee, $group)) {
                 return back()->withErrors([
-                    'assigned_to' => 'User yang ditugaskan bukan anggota kelompok ini.',
+                    'assigned_to' => __('User yang ditugaskan bukan anggota kelompok ini.'),
                 ]);
             }
         }
@@ -136,7 +136,7 @@ class GroupTaskController extends Controller
             );
         });
 
-        return back()->with('status', 'Penugasan anggota berhasil diperbarui.');
+        return back()->with('status', __('Penugasan anggota berhasil diperbarui.'));
     }
 
     public function updateStatus(Request $request, Group $group, Task $task): RedirectResponse
@@ -146,14 +146,14 @@ class GroupTaskController extends Controller
         $user = $request->user();
 
         if (! $this->isGroupMember($user, $group)) {
-            abort(403, 'Anda bukan anggota kelompok ini.');
+            abort(403, __('Anda bukan anggota kelompok ini.'));
         }
 
         $isOwner = $this->isGroupOwner($user, $group);
         $isAssignee = (int) $task->assigned_to === (int) $user->id;
 
         if (! $isOwner && ! $isAssignee) {
-            abort(403, 'Anggota hanya dapat mengubah status tugas yang ditugaskan kepada dirinya.');
+            abort(403, __('Anggota hanya dapat mengubah status tugas yang ditugaskan kepada dirinya.'));
         }
 
         $validated = $request->validate([
@@ -178,7 +178,7 @@ class GroupTaskController extends Controller
             );
         });
 
-        return back()->with('status', 'Status tugas berhasil diperbarui.');
+        return back()->with('status', __('Status tugas berhasil diperbarui.'));
     }
 
     public function destroy(Request $request, Group $group, Task $task): RedirectResponse
@@ -188,7 +188,7 @@ class GroupTaskController extends Controller
         $user = $request->user();
 
         if (! $this->isGroupOwner($user, $group)) {
-            abort(403, 'Hanya ketua kelompok yang dapat menghapus tugas kelompok.');
+            abort(403, __('Hanya ketua kelompok yang dapat menghapus tugas kelompok.'));
         }
 
         DB::transaction(function () use ($group, $task, $user) {
@@ -206,6 +206,6 @@ class GroupTaskController extends Controller
             $task->delete();
         });
 
-        return back()->with('status', 'Tugas kelompok berhasil dihapus.');
+        return back()->with('status', __('Tugas kelompok berhasil dihapus.'));
     }
 }

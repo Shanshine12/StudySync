@@ -48,11 +48,11 @@
         </div>
 
         <div>
-            <x-input-label for="weekly_capacity_hours" value="Kapasitas jam per minggu" />
+            <x-input-label for="weekly_capacity_hours" value="{{ __('Kapasitas jam per minggu') }}" />
             <x-text-input id="weekly_capacity_hours" name="weekly_capacity_hours" type="number"
                 min="1" max="80" class="mt-1 block w-full"
                 :value="old('weekly_capacity_hours', $user->weekly_capacity_hours)" required />
-                <p class="ss-form-help mt-2">Jam belajar atau mengerjakan tugas per minggu (1–80). Dipakai untuk menghitung beban kerja dan bentrok deadline.</p>
+                <p class="ss-form-help mt-2">{{ __('Jam belajar atau mengerjakan tugas per minggu (1–80). Dipakai untuk menghitung beban kerja dan bentrok deadline.') }}</p>
             <x-input-error class="mt-2" :messages="$errors->get('weekly_capacity_hours')" />
         </div>
 

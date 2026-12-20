@@ -22,7 +22,7 @@ class OutsideActivityController extends Controller
     {
         $request->user()->outsideActivities()->create($request->validated());
 
-        return redirect()->route('activities.index')->with('status', 'Kegiatan berhasil ditambahkan.');
+        return redirect()->route('activities.index')->with('status', __('Kegiatan berhasil ditambahkan.'));
     }
 
     public function destroy(OutsideActivity $activity): RedirectResponse
@@ -31,6 +31,6 @@ class OutsideActivityController extends Controller
 
         $activity->delete();
 
-        return redirect()->route('activities.index')->with('status', 'Kegiatan berhasil dihapus.');
+        return redirect()->route('activities.index')->with('status', __('Kegiatan berhasil dihapus.'));
     }
 }

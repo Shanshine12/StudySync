@@ -22,8 +22,8 @@ class StoreGroupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama kelompok wajib diisi.',
-            'name.max' => 'Nama kelompok maksimal 100 karakter.',
+            'name.required' => __('Nama kelompok wajib diisi.'),
+            'name.max' => __('Nama kelompok maksimal 100 karakter.'),
         ];
     }
 }

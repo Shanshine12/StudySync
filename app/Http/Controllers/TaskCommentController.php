@@ -24,7 +24,7 @@ class TaskCommentController extends Controller
                 ->exists();
 
         if (! $isMember) {
-            abort(403, 'Hanya anggota kelompok yang dapat berkomentar.');
+            abort(403, __('Hanya anggota kelompok yang dapat berkomentar.'));
         }
 
         $validated = $request->validate([
@@ -46,6 +46,6 @@ class TaskCommentController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Komentar berhasil ditambahkan.');
+        return back()->with('status', __('Komentar berhasil ditambahkan.'));
     }
 }

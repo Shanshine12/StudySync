@@ -29,7 +29,7 @@ class JoinGroupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'invite_code.required' => 'Kode undangan wajib diisi.',
+            'invite_code.required' => __('Kode undangan wajib diisi.'),
         ];
     }
 }
