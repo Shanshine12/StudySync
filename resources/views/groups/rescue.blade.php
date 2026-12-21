@@ -68,14 +68,16 @@
                                 @endif
                             </p>
                         </div>
-                        <div style="display:flex;gap:8px;align-items:center">
-                            <select name="to_user_id" class="{{ $field }}" aria-label="{{ __('Pindahkan ke') }}" required>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                            <select name="to_user_id" class="ss-input" style="width:auto;min-width:10rem;margin-top:0" aria-label="{{ __('Pindahkan ke') }}" required>
                                 @unless ($row['to'])<option value="">{{ __('Pilih anggota') }}</option>@endunless
                                 @foreach ($members->where('id', '!=', $absence->user_id) as $m)
                                     <option value="{{ $m->id }}" @selected($row['to']?->id === $m->id)>{{ $m->name }}</option>
                                 @endforeach
                             </select>
-                            <x-ui.button type="submit" size="sm">{{ __('Terima') }}</x-ui.button>
+                            <span style="flex-shrink:0;white-space:nowrap">
+                                <x-ui.button type="submit" size="sm">{{ __('Terima') }}</x-ui.button>
+                            </span>
                         </div>
                     </form>
                 @empty
