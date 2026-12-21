@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\WorkloadController;
+use App\Http\Controllers\RescueController;
 use App\Http\Controllers\OutsideActivityController;
 use App\Http\Controllers\ReminderController;
 
@@ -28,6 +29,10 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('groups', GroupController::class)->only(['index', 'create', 'store', 'show']);
     Route::get('groups/{group}/workload', [WorkloadController::class, 'show'])->name('groups.workload');
+    Route::get('groups/{group}/rescue', [RescueController::class, 'index'])->name('groups.rescue');
+    Route::post('groups/{group}/unavailabilities', [RescueController::class, 'store'])->name('groups.unavailabilities.store');
+    Route::post('groups/{group}/unavailabilities/{unavailability}/accept', [RescueController::class, 'accept'])->name('groups.unavailabilities.accept');
+    Route::delete('groups/{group}/unavailabilities/{unavailability}', [RescueController::class, 'destroy'])->name('groups.unavailabilities.destroy');
     Route::post('groups/join', [GroupController::class, 'join'])
         ->middleware('throttle:10,1') // batasi percobaan tebak kode undangan
         ->name('groups.join');

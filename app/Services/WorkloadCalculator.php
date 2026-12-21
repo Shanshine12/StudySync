@@ -43,6 +43,7 @@ class WorkloadCalculator
         $percent = (int) round(($taskHours + $activityHours) / $capacity * 100);
 
         return [
+            'id' => $user->id,
             'name' => $user->name,
             'task_hours' => $taskHours,
             'activity_hours' => $activityHours,
